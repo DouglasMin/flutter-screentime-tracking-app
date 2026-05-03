@@ -1,0 +1,278 @@
+<h2>Home Screen — two layout options</h2>
+<p class="subtitle">Same data, different visual hierarchy. Top-right (+) opens "Add limit" sheet.</p>
+
+<style>
+.phone-row { display: flex; gap: 24px; padding: 12px 4px 16px; flex-wrap: wrap; justify-content: center; }
+.phone {
+  flex: 0 0 280px;
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: 0;
+  display: flex; flex-direction: column;
+  min-height: 580px;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+.phone-notch {
+  width: 80px; height: 18px; background: var(--text-primary);
+  opacity: 0.85;
+  border-radius: 0 0 12px 12px; margin: 0 auto 0;
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 2;
+}
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 18px 0; font-size: 11px; color: var(--text-secondary);
+  font-weight: 600;
+}
+.app-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 18px 8px;
+}
+.app-bar .title { font-size: 14px; font-weight: 700; }
+.app-bar .icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--text-primary);
+}
+.tab-bar {
+  margin-top: auto;
+  display: flex; justify-content: space-around;
+  padding: 12px 0 18px; border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.tab-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; color: var(--text-secondary);
+}
+.tab-item.active { color: var(--accent); }
+.tab-item .ic { font-size: 18px; }
+
+.phone-label {
+  position: absolute; top: -12px; left: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; padding: 3px 12px; border-radius: 12px;
+  font-weight: 700;
+}
+
+.body-pad { padding: 0 18px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+/* Variant A — hero */
+.hero-emoji { font-size: 110px; text-align: center; line-height: 1; margin: 8px 0 4px; }
+.hero-state-chip {
+  align-self: center;
+  background: #fff3cd; color: #8a6300;
+  padding: 4px 12px; border-radius: 12px;
+  font-size: 11px; font-weight: 700;
+}
+.hero-time { font-size: 36px; font-weight: 800; text-align: center; line-height: 1.1; }
+.hero-time-sub { text-align: center; color: var(--text-secondary); font-size: 11px; margin-top: -4px; }
+.hero-delta { text-align: center; font-size: 11px; color: #c0392b; font-weight: 600; }
+.hero-delta.good { color: #27ae60; }
+.hero-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-top: 8px; font-weight: 700; }
+.hero-app-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.hero-app-row:last-child { border-bottom: none; }
+.hero-app-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.hero-app-name { flex: 1; font-weight: 600; }
+.hero-app-time { color: var(--text-secondary); font-weight: 600; }
+
+/* Variant B — card */
+.card-block {
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+.card-block.hero-card { text-align: center; }
+.card-emoji { font-size: 72px; line-height: 1; }
+.card-state { font-size: 11px; font-weight: 700; color: #8a6300; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.card-row { display: flex; gap: 10px; }
+.card-row .card-block { flex: 1; padding: 12px; }
+.card-stat-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; }
+.card-stat-value { font-size: 22px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+.card-stat-sub { font-size: 11px; color: var(--text-secondary); }
+.card-app-list { padding: 0; }
+.card-app-list .header { padding: 12px 14px 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); }
+.card-app-list .row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+.streak-mini {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(245,166,35,0.15); color: #b8731a;
+  padding: 3px 8px; border-radius: 10px;
+  font-size: 10px; font-weight: 700;
+}
+</style>
+
+<div class="phone-row">
+
+  <!-- ========== Variant A: Hero ========== -->
+  <div class="phone">
+    <div class="phone-label">Variant A · Hero</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div>
+        <div class="title">Today</div>
+        <div style="font-size:10px;color:var(--text-secondary)">Mon · May 3</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="streak-mini">🔥 7d</span>
+        <div class="icon-btn">+</div>
+      </div>
+    </div>
+
+    <div class="body-pad">
+      <div class="hero-emoji">😩</div>
+      <div class="hero-state-chip">LEVEL 3 · ROTTING</div>
+      <div class="hero-time">5h 23m</div>
+      <div class="hero-time-sub">screen time today</div>
+      <div class="hero-delta">▲ 47m vs yesterday</div>
+
+      <div class="hero-section-title">Top apps</div>
+      <div>
+        <div class="hero-app-row">
+          <div class="hero-app-icon">📱</div>
+          <div class="hero-app-name">TikTok</div>
+          <div class="hero-app-time">2h 14m</div>
+        </div>
+        <div class="hero-app-row">
+          <div class="hero-app-icon">📷</div>
+          <div class="hero-app-name">Instagram</div>
+          <div class="hero-app-time">1h 03m</div>
+        </div>
+        <div class="hero-app-row">
+          <div class="hero-app-icon">▶️</div>
+          <div class="hero-app-name">YouTube</div>
+          <div class="hero-app-time">42m</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item active"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+  <!-- ========== Variant B: Card ========== -->
+  <div class="phone">
+    <div class="phone-label">Variant B · Card</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div>
+        <div class="title">Brainrot</div>
+        <div style="font-size:10px;color:var(--text-secondary)">Mon · May 3</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="streak-mini">🔥 7d</span>
+        <div class="icon-btn">+</div>
+      </div>
+    </div>
+
+    <div class="body-pad">
+      <div class="card-block hero-card">
+        <div class="card-emoji">😩</div>
+        <div class="card-state">Level 3 · Rotting</div>
+      </div>
+
+      <div class="card-row">
+        <div class="card-block">
+          <div class="card-stat-label">Today</div>
+          <div class="card-stat-value">5h 23m</div>
+          <div class="card-stat-sub" style="color:#c0392b">▲ 47m vs yesterday</div>
+        </div>
+        <div class="card-block">
+          <div class="card-stat-label">Study</div>
+          <div class="card-stat-value">1h 12m</div>
+          <div class="card-stat-sub">of 2h goal</div>
+        </div>
+      </div>
+
+      <div class="card-block card-app-list">
+        <div class="header">Top apps · today</div>
+        <div class="row"><div class="hero-app-icon">📱</div><div class="hero-app-name">TikTok</div><div class="hero-app-time">2h 14m</div></div>
+        <div class="row"><div class="hero-app-icon">📷</div><div class="hero-app-name">Instagram</div><div class="hero-app-time">1h 03m</div></div>
+        <div class="row"><div class="hero-app-icon">▶️</div><div class="hero-app-name">YouTube</div><div class="hero-app-time">42m</div></div>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item active"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">
+  <h3>Differences</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Variant A — Hero</h4>
+      <ul>
+        <li>Character is the page — emotional, app-defining</li>
+        <li>Single column, simple to scroll</li>
+        <li>Best for "open app, glance, leave"</li>
+        <li>Less data density — only screen time + apps</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Variant B — Card</h4>
+      <ul>
+        <li>Dashboard feel, more stats visible at once</li>
+        <li>Adds Study time card alongside screen time</li>
+        <li>Character feels like one of several panels (less hero)</li>
+        <li>Reads like a tracker, less like a pet/character app</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Which one?</h3>
+  <div class="options">
+    <div class="option" data-choice="A" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>Hero — character is the star</h3>
+        <p>Big emoji, screen time below, simple list of apps</p>
+      </div>
+    </div>
+    <div class="option" data-choice="B" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>Card — dashboard with character on top</h3>
+        <p>Adds a Study-time card and stats grid</p>
+      </div>
+    </div>
+    <div class="option" data-choice="hybrid" onclick="toggleSelect(this)">
+      <div class="letter">H</div>
+      <div class="content">
+        <h3>Hybrid / something else</h3>
+        <p>Tell me in the terminal what to mix</p>
+      </div>
+    </div>
+  </div>
+</div>

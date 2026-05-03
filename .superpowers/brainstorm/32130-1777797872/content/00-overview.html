@@ -1,0 +1,118 @@
+<h2>App Structure Overview</h2>
+<p class="subtitle">State → emoji mapping (placeholder), and the screen map for the whole app</p>
+
+<div class="section">
+  <div class="label">Brainrot State → Emoji (placeholder for your character)</div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:12px">
+    <div class="mockup">
+      <div class="mockup-header">Level 0 · Sharp</div>
+      <div class="mockup-body" style="text-align:center;padding:24px 8px">
+        <div style="font-size:48px">🤩</div>
+        <div style="margin-top:8px;font-size:12px;opacity:0.7">&lt; 1h screen time</div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">Level 1 · Healthy</div>
+      <div class="mockup-body" style="text-align:center;padding:24px 8px">
+        <div style="font-size:48px">😊</div>
+        <div style="margin-top:8px;font-size:12px;opacity:0.7">1–3h</div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">Level 2 · Neutral</div>
+      <div class="mockup-body" style="text-align:center;padding:24px 8px">
+        <div style="font-size:48px">😐</div>
+        <div style="margin-top:8px;font-size:12px;opacity:0.7">3–5h</div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">Level 3 · Rotting</div>
+      <div class="mockup-body" style="text-align:center;padding:24px 8px">
+        <div style="font-size:48px">😩</div>
+        <div style="margin-top:8px;font-size:12px;opacity:0.7">5–8h</div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">Level 4 · Cooked</div>
+      <div class="mockup-body" style="text-align:center;padding:24px 8px">
+        <div style="font-size:48px">🤯</div>
+        <div style="margin-top:8px;font-size:12px;opacity:0.7">8h+</div>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:12px;font-size:13px;opacity:0.7">
+    These thresholds are placeholders — we'll tune them later (and they'll likely depend on study-goal context, not just raw hours).
+  </p>
+</div>
+
+<div class="section">
+  <div class="label">App Sitemap</div>
+
+  <div class="mockup" style="margin-top:12px">
+    <div class="mockup-header">Flow: First Launch → Daily Use</div>
+    <div class="mockup-body">
+      <pre style="font-family:ui-monospace,monospace;font-size:13px;line-height:1.6;margin:0">
+[ Splash ]
+   ↓
+[ Onboarding ] ── 3 slides: what's brainrot? · how it works · privacy
+   ↓
+[ Permissions ] ── iOS: Family Controls / Android: Usage Access + Notifications
+   ↓
+[ Initial Setup ] ── pick study goal · pick first app limit · widget tutorial
+   ↓
+┌──────────────── MAIN APP (Bottom Tab Nav) ────────────────┐
+│                                                            │
+│   🏠 Home        📊 History       🎯 Goals       ⚙️ Settings  │
+│   ──────         ─────────        ───────        ──────────  │
+│   Character      Daily/Week/      Active         Widgets help │
+│   Today's hrs    Month chart      limits         Notifications│
+│   Top 3 apps     Per-app          Study goal     Account      │
+│   Streak         breakdown        + reminders    Privacy      │
+│                  App detail →                                  │
+│                                                                │
+└────────────────────────────────────────────────────────────────┘
+
+WIDGETS (live outside the app)
+   ├── iOS Home Screen    (small / medium / large)
+   ├── iOS Lock Screen    (circular / rectangular / inline)
+   ├── Android Home       (2x2 / 4x2)
+   └── Android Lock       (Android 14+ glance / notification fallback)
+      </pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="label">Question for you</div>
+  <h3 style="margin-top:8px">Does this sitemap match what you want?</h3>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>Yes, looks right</h3>
+        <p>Move on to wireframing each screen one by one</p>
+      </div>
+    </div>
+    <div class="option" data-choice="merge-goals-history" onclick="toggleSelect(this)">
+      <div class="letter">M</div>
+      <div class="content">
+        <h3>Merge Goals into History (3 tabs total)</h3>
+        <p>Home / Stats / Settings — fewer tabs, goals live inside Stats</p>
+      </div>
+    </div>
+    <div class="option" data-choice="add-streaks" onclick="toggleSelect(this)">
+      <div class="letter">S</div>
+      <div class="content">
+        <h3>Add a Streaks/Achievements tab</h3>
+        <p>5 tabs — gamification gets its own home</p>
+      </div>
+    </div>
+    <div class="option" data-choice="other" onclick="toggleSelect(this)">
+      <div class="letter">?</div>
+      <div class="content">
+        <h3>Something else</h3>
+        <p>Tell me in the terminal</p>
+      </div>
+    </div>
+  </div>
+</div>

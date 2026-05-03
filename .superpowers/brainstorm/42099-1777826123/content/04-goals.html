@@ -1,0 +1,409 @@
+<h2>Goals — limits + study target</h2>
+<p class="subtitle">Tap (+) on Home or here to add. List = current limits. Sheet = add/edit flow.</p>
+
+<style>
+.phone-row { display: flex; gap: 24px; padding: 12px 4px 16px; flex-wrap: wrap; justify-content: center; }
+.phone {
+  flex: 0 0 280px;
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  display: flex; flex-direction: column;
+  min-height: 600px;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+.phone-notch {
+  width: 80px; height: 18px; background: var(--text-primary);
+  opacity: 0.85; border-radius: 0 0 12px 12px;
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 2;
+}
+.phone-label {
+  position: absolute; top: -12px; left: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; padding: 3px 12px; border-radius: 12px;
+  font-weight: 700;
+}
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 18px 0; font-size: 11px; color: var(--text-secondary);
+  font-weight: 600;
+}
+.app-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px 8px;
+}
+.app-bar .title { font-size: 18px; font-weight: 700; }
+.app-bar .icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700;
+}
+.body-pad { padding: 0 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+
+.section-h {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-secondary); font-weight: 700; padding: 0 2px;
+}
+
+.goal-card {
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.goal-head { display: flex; align-items: center; gap: 10px; }
+.goal-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bg-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  border: 1px solid var(--border);
+}
+.goal-meta { flex: 1; min-width: 0; }
+.goal-name { font-weight: 700; font-size: 13px; }
+.goal-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.goal-status-pill {
+  font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.pill-ok { background: rgba(39,174,96,0.15); color: #1e7e3a; }
+.pill-warn { background: rgba(245,166,35,0.15); color: #b8731a; }
+.pill-over { background: rgba(192,57,43,0.15); color: #c0392b; }
+
+.progress-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); }
+.progress-bar {
+  height: 8px; border-radius: 4px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.progress-fill { height: 100%; border-radius: 4px; background: var(--accent); }
+.progress-fill.warn { background: #f5a623; }
+.progress-fill.over { background: #c0392b; }
+
+.empty-card {
+  text-align: center;
+  padding: 24px 14px;
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  border: 1px dashed var(--border);
+}
+
+.tab-bar {
+  margin-top: auto;
+  display: flex; justify-content: space-around;
+  padding: 12px 0 18px; border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.tab-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text-secondary); }
+.tab-item.active { color: var(--accent); }
+.tab-item .ic { font-size: 18px; }
+
+/* Bottom sheet */
+.sheet-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 5;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.sheet {
+  background: var(--bg-secondary);
+  border-radius: 20px 20px 0 0;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  max-height: 88%;
+  overflow-y: auto;
+  box-shadow: 0 -4px 16px rgba(0,0,0,0.2);
+}
+.sheet-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--border);
+  align-self: center;
+}
+.sheet-title { font-size: 16px; font-weight: 700; text-align: center; }
+.sheet-row {
+  display: flex; flex-direction: column; gap: 6px;
+}
+.sheet-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.seg-control {
+  display: flex; gap: 0; background: var(--bg-tertiary);
+  padding: 3px; border-radius: 10px;
+}
+.seg-item {
+  flex: 1; padding: 8px 0; text-align: center;
+  font-size: 12px; font-weight: 600;
+  border-radius: 8px; color: var(--text-secondary);
+}
+.seg-item.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+.input-row {
+  display: flex; align-items: center;
+  background: var(--bg-tertiary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+}
+.input-row .lbl { flex: 1; font-weight: 600; }
+.input-row .val { color: var(--text-secondary); }
+.input-row.tappable .val { color: var(--accent); font-weight: 600; }
+
+.slider-track {
+  height: 6px; border-radius: 3px;
+  background: var(--bg-tertiary);
+  position: relative;
+}
+.slider-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--accent); border-radius: 3px;
+}
+.slider-thumb {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.notif-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-tertiary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+.toggle {
+  width: 36px; height: 22px; border-radius: 11px;
+  background: var(--accent);
+  position: relative;
+}
+.toggle::after {
+  content: ''; position: absolute; right: 2px; top: 2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle.off { background: var(--border); }
+.toggle.off::after { left: 2px; right: auto; }
+
+.sheet-actions { display: flex; gap: 10px; padding-top: 4px; }
+.btn { flex: 1; padding: 12px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 13px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); }
+</style>
+
+<div class="phone-row">
+
+  <!-- ========== Goals list (main) ========== -->
+  <div class="phone">
+    <div class="phone-label">Goals · list</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="title">Goals</div>
+      <div class="icon-btn">+</div>
+    </div>
+
+    <div class="body-pad">
+
+      <div class="section-h">Study target</div>
+      <div class="goal-card">
+        <div class="goal-head">
+          <div class="goal-icon">📚</div>
+          <div class="goal-meta">
+            <div class="goal-name">Daily study time</div>
+            <div class="goal-sub">target 2h / day</div>
+          </div>
+          <div class="goal-status-pill pill-warn">1h 12m</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill warn" style="width:60%"></div></div>
+        <div class="progress-row"><span>1h 12m today</span><span>48m to go</span></div>
+      </div>
+
+      <div class="section-h">App limits</div>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <div class="goal-icon">📱</div>
+          <div class="goal-meta">
+            <div class="goal-name">TikTok</div>
+            <div class="goal-sub">limit 1h 30m / day</div>
+          </div>
+          <div class="goal-status-pill pill-over">over</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill over" style="width:100%"></div></div>
+        <div class="progress-row"><span>2h 14m today</span><span style="color:#c0392b">+44m past limit</span></div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <div class="goal-icon">📷</div>
+          <div class="goal-meta">
+            <div class="goal-name">Instagram</div>
+            <div class="goal-sub">limit 45m / day</div>
+          </div>
+          <div class="goal-status-pill pill-warn">85%</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill warn" style="width:85%"></div></div>
+        <div class="progress-row"><span>38m today</span><span>7m left</span></div>
+      </div>
+
+      <div class="section-h">Category limits</div>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <div class="goal-icon">🎮</div>
+          <div class="goal-meta">
+            <div class="goal-name">Games</div>
+            <div class="goal-sub">limit 1h / day</div>
+          </div>
+          <div class="goal-status-pill pill-ok">22m</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:36%"></div></div>
+        <div class="progress-row"><span>22m today</span><span>38m left</span></div>
+      </div>
+
+      <div class="empty-card" style="margin-top:8px">
+        <div style="font-size:24px">＋</div>
+        <div style="font-size:12px;font-weight:600;margin-top:4px">Add another limit</div>
+        <div style="font-size:10px;color:var(--text-secondary);margin-top:2px">App, category, or total screen time</div>
+      </div>
+
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item active"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+  <!-- ========== Add limit sheet ========== -->
+  <div class="phone">
+    <div class="phone-label">Add limit · sheet</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="title" style="opacity:0.4">Goals</div>
+      <div class="icon-btn" style="opacity:0.4">+</div>
+    </div>
+
+    <div class="body-pad" style="opacity:0.3">
+      <div class="goal-card"><div class="goal-head"><div class="goal-icon">📚</div><div class="goal-meta"><div class="goal-name">Daily study time</div></div></div></div>
+      <div class="goal-card"><div class="goal-head"><div class="goal-icon">📱</div><div class="goal-meta"><div class="goal-name">TikTok</div></div></div></div>
+    </div>
+
+    <div class="sheet-backdrop">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">New limit</div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Type</div>
+          <div class="seg-control">
+            <div class="seg-item active">App</div>
+            <div class="seg-item">Category</div>
+            <div class="seg-item">Total</div>
+          </div>
+        </div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Pick app</div>
+          <div class="input-row tappable">
+            <div class="lbl">📱 TikTok</div>
+            <div class="val">Change ›</div>
+          </div>
+        </div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Daily limit</div>
+          <div class="input-row" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+              <span style="font-weight:600">1h 30m</span>
+              <span style="font-size:11px;color:var(--text-secondary)">avg now: 2h 03m</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" style="width:45%"></div>
+              <div class="slider-thumb" style="left:45%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-secondary)">
+              <span>15m</span><span>1h</span><span>2h</span><span>4h</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Notify me at</div>
+          <div class="notif-row"><span>50% used (45m)</span><div class="toggle off"></div></div>
+          <div class="notif-row"><span>80% used (1h 12m)</span><div class="toggle"></div></div>
+          <div class="notif-row"><span>100% reached (limit hit)</span><div class="toggle"></div></div>
+        </div>
+
+        <div class="sheet-actions">
+          <div class="btn btn-secondary">Cancel</div>
+          <div class="btn btn-primary">Save</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">
+  <h3>Notes</h3>
+  <ul style="font-size:13px;line-height:1.6">
+    <li><strong>Two goal kinds:</strong> "Limits" (max — phone usage) and "Targets" (min — study time). Different progress bar colors and copy ("X to go" vs "X left").</li>
+    <li><strong>Status pills</strong> at right of each card: green (ok / well under), yellow (close to limit), red (over). Lets the list be glanceable.</li>
+    <li><strong>(+) button</strong> in top-right of Goals tab AND in the Home top-right both open the same sheet.</li>
+    <li><strong>Three limit types</strong> in the sheet: App (specific app), Category (Social/Games/Video), Total (all screen time). Picking type changes the next field.</li>
+    <li><strong>Notification thresholds</strong> default to 80% + 100% on (50% off) — light enough not to spam.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>Tweak Goals?</h3>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>Looks right — move on to Settings</h3>
+        <p>Last main tab</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-categories" onclick="toggleSelect(this)">
+      <div class="letter">1</div>
+      <div class="content">
+        <h3>Drop Category limits</h3>
+        <p>App + Total only — keeps it simpler, fewer concepts</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-study" onclick="toggleSelect(this)">
+      <div class="letter">2</div>
+      <div class="content">
+        <h3>Drop the Study target</h3>
+        <p>App is purely about LIMITING phone usage, no positive goals — leaves "study" undefined for v1</p>
+      </div>
+    </div>
+    <div class="option" data-choice="block-action" onclick="toggleSelect(this)">
+      <div class="letter">3</div>
+      <div class="content">
+        <h3>Add "block app at limit" toggle</h3>
+        <p>Use ManagedSettings to actually shield the app when you hit the limit (heavier to build, more powerful)</p>
+      </div>
+    </div>
+    <div class="option" data-choice="other" onclick="toggleSelect(this)">
+      <div class="letter">?</div>
+      <div class="content">
+        <h3>Something else</h3>
+        <p>Tell me in the terminal</p>
+      </div>
+    </div>
+  </div>
+</div>

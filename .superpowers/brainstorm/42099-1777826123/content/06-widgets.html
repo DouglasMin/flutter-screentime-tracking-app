@@ -1,0 +1,419 @@
+<h2>Widgets — iOS + Android, Home + Lock</h2>
+<p class="subtitle">Same data, sized to each surface. iOS lock widgets are tiny; Android lock widget is roomy (4×3 cells).</p>
+
+<style>
+.mock-screen {
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  background: linear-gradient(160deg, #1f4068 0%, #5a3a8a 100%);
+  padding: 18px;
+  display: flex; flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+.mock-screen.lock {
+  background: linear-gradient(180deg, #0d1b2a 0%, #1b263b 60%, #415a77 100%);
+}
+.mock-screen.android-home {
+  background: linear-gradient(160deg, #2c5364 0%, #203a43 50%, #0f2027 100%);
+}
+.mock-screen.android-lock {
+  background: linear-gradient(180deg, #232526 0%, #414345 100%);
+}
+
+.screen-notch {
+  width: 80px; height: 18px; background: #000;
+  border-radius: 0 0 12px 12px;
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 2;
+}
+.screen-status {
+  display: flex; justify-content: space-between;
+  font-size: 11px; font-weight: 700;
+  padding-bottom: 8px;
+}
+
+.screen-clock {
+  text-align: center;
+  font-weight: 200;
+  font-size: 64px;
+  line-height: 1;
+  margin: 8px 0 4px;
+  letter-spacing: -2px;
+}
+.screen-date { text-align: center; font-size: 13px; opacity: 0.85; margin-bottom: 16px; font-weight: 600; }
+
+.screen-label {
+  position: absolute; top: -12px; left: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; padding: 3px 12px; border-radius: 12px;
+  font-weight: 700;
+  z-index: 3;
+}
+
+/* App icon grid for "home screen" feel */
+.app-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 10px;
+}
+.app-icon-tile {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  backdrop-filter: blur(8px);
+}
+
+/* -------- iOS Home medium widget -------- */
+.ios-home-widget {
+  background: rgba(255,255,255,0.92);
+  color: #111;
+  border-radius: 22px;
+  padding: 14px 16px;
+  display: flex; gap: 14px;
+  align-items: center;
+  margin: 8px 0 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+.ios-home-widget .left {
+  flex: 0 0 70px; text-align: center;
+}
+.ios-home-widget .left .em { font-size: 50px; line-height: 1; }
+.ios-home-widget .left .lvl {
+  font-size: 9px; font-weight: 800; text-transform: uppercase;
+  color: #b8731a; margin-top: 4px; letter-spacing: 0.4px;
+}
+.ios-home-widget .right { flex: 1; }
+.ios-home-widget .right .label { font-size: 10px; color: #666; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.ios-home-widget .right .big { font-size: 28px; font-weight: 800; line-height: 1.05; }
+.ios-home-widget .right .delta { font-size: 11px; color: #c0392b; font-weight: 700; margin-top: 1px; }
+.ios-home-widget .right .top-app { font-size: 10px; color: #666; margin-top: 6px; display: flex; align-items: center; gap: 4px; }
+
+/* -------- iOS Lock widgets -------- */
+.lock-widget-tray {
+  display: grid; grid-template-columns: 1fr 2fr;
+  gap: 10px; margin-bottom: 10px;
+}
+.lock-circ {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; margin: 0 auto;
+  border: 2px solid rgba(255,255,255,0.35);
+}
+.lock-circ .em { font-size: 26px; }
+.lock-circ::before {
+  content: ''; position: absolute; inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(#c0392b 0% 65%, transparent 65% 100%);
+  -webkit-mask: radial-gradient(circle, transparent 60%, #000 60%);
+          mask: radial-gradient(circle, transparent 60%, #000 60%);
+  z-index: -1;
+}
+.lock-rect {
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,255,255,0.35);
+}
+.lock-rect .em { font-size: 22px; }
+.lock-rect .meta .top { font-size: 16px; font-weight: 800; line-height: 1; }
+.lock-rect .meta .bot { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+.lock-inline {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.95;
+  font-weight: 600;
+  margin-top: -8px;
+  margin-bottom: 12px;
+}
+
+/* -------- Android Home widget (4x2 cells) -------- */
+.android-home-widget {
+  background: rgba(255,255,255,0.94);
+  color: #111;
+  border-radius: 26px;
+  padding: 14px 16px;
+  margin: 8px 0 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  display: grid; grid-template-columns: 80px 1fr;
+  gap: 12px; align-items: center;
+}
+.android-home-widget .left { text-align: center; }
+.android-home-widget .left .em { font-size: 56px; line-height: 1; }
+.android-home-widget .left .lvl { font-size: 9px; font-weight: 800; color: #b8731a; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.4px; }
+.android-home-widget .right .lab { font-size: 10px; color: #666; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.android-home-widget .right .big { font-size: 30px; font-weight: 800; line-height: 1.05; }
+.android-home-widget .right .delta { font-size: 11px; color: #c0392b; font-weight: 700; }
+.android-home-widget .right .top-app { font-size: 11px; color: #444; margin-top: 6px; }
+
+/* -------- Android Lock widget (4x3 cells) -------- */
+.android-lock-widget {
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  border-radius: 22px;
+  padding: 16px;
+  margin: 0 0 12px;
+  border: 1px solid rgba(255,255,255,0.25);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.android-lock-widget .head { display: flex; align-items: center; gap: 12px; }
+.android-lock-widget .head .em { font-size: 44px; line-height: 1; }
+.android-lock-widget .head .meta { flex: 1; }
+.android-lock-widget .head .meta .lvl { font-size: 10px; font-weight: 800; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.4px; }
+.android-lock-widget .head .meta .big { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.android-lock-widget .head .meta .delta { font-size: 11px; opacity: 0.85; }
+.android-lock-widget .progress {
+  height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,0.18);
+  overflow: hidden;
+}
+.android-lock-widget .progress > span {
+  display: block; height: 100%; background: #f5a623; border-radius: 3px;
+}
+.android-lock-widget .apps {
+  display: flex; gap: 14px; font-size: 11px; opacity: 0.9;
+}
+.android-lock-widget .apps span { display: inline-flex; gap: 4px; align-items: center; }
+
+.row { display: flex; gap: 24px; padding: 12px 0 16px; flex-wrap: wrap; justify-content: center; }
+.row > .mock-screen { flex: 0 0 320px; min-height: 540px; }
+
+.callout {
+  font-size: 11px; opacity: 0.7; padding: 4px 10px;
+  text-align: center; margin-top: -4px; margin-bottom: 8px;
+}
+
+.size-tag {
+  display: inline-block;
+  background: rgba(0,0,0,0.4);
+  font-size: 10px; padding: 2px 8px; border-radius: 6px;
+  font-weight: 700; letter-spacing: 0.4px;
+  margin-bottom: 6px;
+}
+</style>
+
+<div class="row">
+
+  <!-- ========== iOS Home Screen ========== -->
+  <div class="mock-screen">
+    <div class="screen-label">iOS · Home</div>
+    <div class="screen-notch"></div>
+    <div class="screen-status"><span>9:41</span><span>● ●● ▣</span></div>
+
+    <div style="margin-top: 4px;">
+      <div class="size-tag">Medium · 4×2 cells</div>
+      <div class="ios-home-widget">
+        <div class="left">
+          <div class="em">😩</div>
+          <div class="lvl">Rotting</div>
+        </div>
+        <div class="right">
+          <div class="label">Today</div>
+          <div class="big">5h 23m</div>
+          <div class="delta">▲ 47m vs yesterday</div>
+          <div class="top-app">📱 TikTok 2h 14m</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px">
+      <div class="size-tag">Small · 2×2 cells</div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <div class="ios-home-widget" style="flex-direction:column;text-align:center;width:130px;padding:12px;gap:4px">
+          <div class="em" style="font-size:46px">😩</div>
+          <div style="font-size:22px;font-weight:800;line-height:1">5h 23m</div>
+          <div style="font-size:9px;color:#b8731a;font-weight:800;letter-spacing:0.4px">ROTTING</div>
+        </div>
+        <div style="font-size:11px;opacity:0.7">Same data,<br>fits a 2×2 slot</div>
+      </div>
+    </div>
+
+    <div class="app-grid" style="margin-top:18px">
+      <div class="app-icon-tile">📞</div>
+      <div class="app-icon-tile">💬</div>
+      <div class="app-icon-tile">📷</div>
+      <div class="app-icon-tile">🎵</div>
+      <div class="app-icon-tile">📷</div>
+      <div class="app-icon-tile">⚙️</div>
+      <div class="app-icon-tile">🗺️</div>
+      <div class="app-icon-tile">🦊</div>
+    </div>
+  </div>
+
+  <!-- ========== iOS Lock Screen ========== -->
+  <div class="mock-screen lock">
+    <div class="screen-label">iOS · Lock</div>
+    <div class="screen-notch"></div>
+    <div class="screen-status"><span>9:41</span><span>🔒</span></div>
+
+    <div class="lock-widget-tray">
+      <div>
+        <div class="size-tag" style="text-align:center">Circular</div>
+        <div class="lock-circ"><div class="em">😩</div></div>
+        <div style="font-size:9px;opacity:0.7;text-align:center;margin-top:4px">ring = % of goal</div>
+      </div>
+      <div>
+        <div class="size-tag">Rectangular</div>
+        <div class="lock-rect">
+          <div class="em">😩</div>
+          <div class="meta">
+            <div class="top">5h 23m</div>
+            <div class="bot">Rotting · ▲ 47m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-clock">9:41</div>
+    <div class="screen-date">Monday, May 4</div>
+
+    <div class="size-tag" style="display:block;width:fit-content;margin:0 auto 4px">Inline (under date)</div>
+    <div class="lock-inline">😩 5h 23m today · Rotting</div>
+
+    <div style="margin-top:auto;display:flex;justify-content:space-between;padding:12px 8px 0;opacity:0.6;font-size:11px">
+      <span>🔦 Flashlight</span>
+      <span>📷 Camera</span>
+    </div>
+  </div>
+
+  <!-- ========== Android Home Screen ========== -->
+  <div class="mock-screen android-home">
+    <div class="screen-label">Android · Home</div>
+    <div class="screen-notch"></div>
+    <div class="screen-status"><span>9:41</span><span>📶 🔋</span></div>
+
+    <div style="margin-top:8px">
+      <div class="size-tag">4×2 cells (Glance)</div>
+      <div class="android-home-widget">
+        <div class="left">
+          <div class="em">😩</div>
+          <div class="lvl">Rotting</div>
+        </div>
+        <div class="right">
+          <div class="lab">Today</div>
+          <div class="big">5h 23m</div>
+          <div class="delta">▲ 47m vs yesterday</div>
+          <div class="top-app">📱 TikTok 2h 14m</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:8px">
+      <div class="size-tag">2×2 cells</div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <div class="android-home-widget" style="grid-template-columns:1fr;text-align:center;width:130px;padding:12px;gap:2px">
+          <div class="left"><div class="em" style="font-size:46px">😩</div></div>
+          <div style="font-size:22px;font-weight:800;line-height:1;color:#111">5h 23m</div>
+          <div style="font-size:9px;color:#b8731a;font-weight:800;letter-spacing:0.4px">ROTTING</div>
+        </div>
+        <div style="font-size:11px;opacity:0.7">Same Glance code,<br>resizes dynamically</div>
+      </div>
+    </div>
+
+    <div class="app-grid" style="margin-top:18px">
+      <div class="app-icon-tile">📞</div>
+      <div class="app-icon-tile">💬</div>
+      <div class="app-icon-tile">📷</div>
+      <div class="app-icon-tile">▶️</div>
+      <div class="app-icon-tile">📧</div>
+      <div class="app-icon-tile">🌐</div>
+      <div class="app-icon-tile">📅</div>
+      <div class="app-icon-tile">⚙️</div>
+    </div>
+  </div>
+
+  <!-- ========== Android Lock Screen ========== -->
+  <div class="mock-screen android-lock">
+    <div class="screen-label">Android · Lock</div>
+    <div class="screen-notch"></div>
+    <div class="screen-status"><span>9:41</span><span>📶 🔋</span></div>
+
+    <div class="screen-clock">9:41</div>
+    <div class="screen-date">Mon, May 4</div>
+
+    <div class="size-tag" style="display:block;width:fit-content;margin:0 auto 6px">4×3 cells</div>
+    <div class="android-lock-widget">
+      <div class="head">
+        <div class="em">😩</div>
+        <div class="meta">
+          <div class="lvl">Level 3 · Rotting</div>
+          <div class="big">5h 23m</div>
+          <div class="delta">▲ 47m vs yesterday</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:10px;opacity:0.8;margin-bottom:4px">TikTok limit · 2h 14m / 1h 30m</div>
+        <div class="progress"><span style="width:100%"></span></div>
+      </div>
+      <div class="apps">
+        <span>📱 TikTok 2h 14m</span>
+        <span>📷 IG 1h 03m</span>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;display:flex;justify-content:space-between;padding:12px 8px 0;opacity:0.6;font-size:11px">
+      <span>🔦 Flashlight</span>
+      <span>📷 Camera</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">
+  <h3>Notes</h3>
+  <ul style="font-size:13px;line-height:1.6">
+    <li><strong>iOS Home — Medium 권장</strong>. 캐릭터 + screen time + delta + top app 다 들어감. Small은 캐릭터 + 시간만, Large는 사실상 medium의 확장 (필요하면 stats grid 추가).</li>
+    <li><strong>iOS Lock — 3 variant 다 지원</strong>. Circular는 캐릭터 한 글자 + 진행 ring (목표 대비 사용률), Rectangular는 캐릭터 + 시간 + 레벨, Inline은 그냥 한 줄 텍스트 (시간 아래). 사용자가 어느 슬롯 쓸지 선택.</li>
+    <li><strong>Android Home — Glance 4×2 권장</strong>. 동적 리사이즈로 2×2도 자동 대응. Compose-style 코드 한 벌로 처리.</li>
+    <li><strong>Android Lock — 4×3 cells</strong>. 같은 Glance 위젯이 락스크린에서는 더 큰 캔버스로 렌더 (Android 16 QPR1+에서 자동). 진행 바 + top 2 apps 더 보여줌. 액티비티 launch는 <code>android:showWhenLocked="true"</code> 필요.</li>
+    <li><strong>업데이트 주기:</strong> iOS WidgetKit은 timeline 기반 (15-30분 간격, 시스템이 결정), Android Glance는 비슷하게 PeriodicWorkRequest로 1시간 단위 정도. 실시간 X — 사용자가 락/홈 보면 거의 최신값.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>Tweaks?</h3>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>Looks right — wireframes done</h3>
+        <p>Move on to summary doc + spec writing</p>
+      </div>
+    </div>
+    <div class="option" data-choice="add-large" onclick="toggleSelect(this)">
+      <div class="letter">1</div>
+      <div class="content">
+        <h3>Also draw iOS Large widget</h3>
+        <p>Show what the 4×4 variant adds (mini chart? top 3 apps?)</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-inline" onclick="toggleSelect(this)">
+      <div class="letter">2</div>
+      <div class="content">
+        <h3>Drop iOS Lock inline</h3>
+        <p>Too low-info, not worth shipping</p>
+      </div>
+    </div>
+    <div class="option" data-choice="add-progress-home" onclick="toggleSelect(this)">
+      <div class="letter">3</div>
+      <div class="content">
+        <h3>Add a progress bar to Home widgets too</h3>
+        <p>"used X / limit Y" bar on the medium widget</p>
+      </div>
+    </div>
+    <div class="option" data-choice="other" onclick="toggleSelect(this)">
+      <div class="letter">?</div>
+      <div class="content">
+        <h3>Something else</h3>
+        <p>Tell me in the terminal</p>
+      </div>
+    </div>
+  </div>
+</div>

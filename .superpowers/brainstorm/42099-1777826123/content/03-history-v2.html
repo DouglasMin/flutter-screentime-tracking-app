@@ -1,0 +1,387 @@
+<h2>History — v2 (line chart, no brain-strip)</h2>
+<p class="subtitle">Smoother trend feel. Goal line dashed; over-goal points marked red.</p>
+
+<style>
+.phone-row { display: flex; gap: 24px; padding: 12px 4px 16px; flex-wrap: wrap; justify-content: center; }
+.phone {
+  flex: 0 0 280px;
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  display: flex; flex-direction: column;
+  min-height: 600px;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+.phone-notch {
+  width: 80px; height: 18px; background: var(--text-primary);
+  opacity: 0.85; border-radius: 0 0 12px 12px;
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 2;
+}
+.phone-label {
+  position: absolute; top: -12px; left: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; padding: 3px 12px; border-radius: 12px;
+  font-weight: 700;
+}
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 18px 0; font-size: 11px; color: var(--text-secondary);
+  font-weight: 600;
+}
+.app-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px 8px;
+}
+.app-bar .title { font-size: 18px; font-weight: 700; }
+.app-bar .icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--text-primary);
+}
+.body-pad { padding: 0 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+
+.range-pills {
+  display: flex; gap: 0; background: var(--bg-tertiary);
+  padding: 3px; border-radius: 10px;
+}
+.range-pill {
+  flex: 1; padding: 7px 0; text-align: center;
+  font-size: 12px; font-weight: 600;
+  border-radius: 8px; color: var(--text-secondary);
+}
+.range-pill.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+.card {
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+
+.line-chart-wrap { margin-top: 12px; }
+.line-chart-wrap svg { width: 100%; height: 140px; display: block; }
+.line-chart-axis {
+  display: flex; justify-content: space-between;
+  padding: 4px 4px 0;
+  font-size: 9px; color: var(--text-secondary); font-weight: 600;
+}
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px; }
+.stat-cell { text-align: center; }
+.stat-cell .v { font-size: 16px; font-weight: 800; }
+.stat-cell .l { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.section-h {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-secondary); font-weight: 700; padding: 0 2px;
+}
+
+.app-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+.app-row:first-child { border-top: none; }
+.app-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--bg-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  border: 1px solid var(--border);
+}
+.app-meta { flex: 1; }
+.app-name { font-weight: 600; }
+.app-sub { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
+.app-time { font-weight: 700; }
+.app-chev { color: var(--text-secondary); font-size: 14px; }
+
+.tab-bar {
+  margin-top: auto;
+  display: flex; justify-content: space-around;
+  padding: 12px 0 18px; border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.tab-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text-secondary); }
+.tab-item.active { color: var(--accent); }
+.tab-item .ic { font-size: 18px; }
+
+.detail-hero { text-align: center; padding: 14px; }
+.detail-emoji { font-size: 56px; line-height: 1; }
+.detail-name { font-size: 18px; font-weight: 700; margin-top: 6px; }
+.detail-cat { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+.session-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 14px; font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+.session-row:first-child { border-top: none; }
+.session-row .when { color: var(--text-secondary); }
+
+.back-arrow {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--text-primary);
+}
+
+.legend { display: flex; gap: 10px; font-size: 10px; color: var(--text-secondary); margin-top: 6px; }
+.legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.legend .line { display: inline-block; width: 14px; height: 0; border-top: 2px dashed #888; margin-right: 4px; vertical-align: middle; }
+</style>
+
+<div class="phone-row">
+
+  <!-- ========== History (main) ========== -->
+  <div class="phone">
+    <div class="phone-label">History · main</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="title">History</div>
+      <div class="icon-btn">⋯</div>
+    </div>
+
+    <div class="body-pad">
+
+      <div class="range-pills">
+        <div class="range-pill">Day</div>
+        <div class="range-pill active">Week</div>
+        <div class="range-pill">Month</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div>
+            <div style="font-size:11px;color:var(--text-secondary);font-weight:600">This week · Apr 27 – May 3</div>
+            <div style="font-size:24px;font-weight:800;line-height:1.1;margin-top:2px">38h 12m</div>
+          </div>
+          <div style="font-size:11px;color:#c0392b;font-weight:700">▲ 3h 04m</div>
+        </div>
+
+        <!-- Line chart: 7 points, dashed goal line at y=5h, x-range 0..6, y-range 0..10 -->
+        <div class="line-chart-wrap">
+          <svg viewBox="0 0 280 140" preserveAspectRatio="none">
+            <!-- gridlines -->
+            <line x1="20" y1="20" x2="280" y2="20" stroke="var(--border)" stroke-width="0.5"/>
+            <line x1="20" y1="60" x2="280" y2="60" stroke="var(--border)" stroke-width="0.5"/>
+            <line x1="20" y1="100" x2="280" y2="100" stroke="var(--border)" stroke-width="0.5"/>
+            <line x1="20" y1="120" x2="280" y2="120" stroke="var(--border)" stroke-width="0.5"/>
+            <!-- y labels -->
+            <text x="0" y="22" font-size="9" fill="currentColor" opacity="0.5">10h</text>
+            <text x="2" y="62" font-size="9" fill="currentColor" opacity="0.5">6h</text>
+            <text x="2" y="102" font-size="9" fill="currentColor" opacity="0.5">2h</text>
+            <!-- goal line at 5h => y = 120 - (5/10)*100 = 70 -->
+            <line x1="20" y1="70" x2="280" y2="70" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+            <text x="240" y="66" font-size="9" fill="#888">goal 5h</text>
+
+            <!-- data: Mon 4 Tue 5.5 Wed 8 Thu 4.8 Fri 9 Sat 10 Sun 6.5 -->
+            <!-- y = 120 - (val/10)*100  →  Mon 80, Tue 65, Wed 40, Thu 72, Fri 30, Sat 20, Sun 55 -->
+            <!-- x: 7 points evenly across 20..280 (260 wide)  → step 43.3 → 20,63,107,150,193,237,280 -->
+            <polyline
+              fill="none" stroke="#4a90e2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"
+              points="20,80 63,65 107,40 150,72 193,30 237,20 280,55"/>
+            <!-- shaded under-line area -->
+            <polyline
+              fill="rgba(74,144,226,0.10)" stroke="none"
+              points="20,80 63,65 107,40 150,72 193,30 237,20 280,55 280,120 20,120"/>
+
+            <!-- points: red for over-goal (>5), blue otherwise -->
+            <circle cx="20"  cy="80" r="4" fill="#4a90e2"/>
+            <circle cx="63"  cy="65" r="4" fill="#c0392b"/>
+            <circle cx="107" cy="40" r="4" fill="#c0392b"/>
+            <circle cx="150" cy="72" r="4" fill="#4a90e2"/>
+            <circle cx="193" cy="30" r="4" fill="#c0392b"/>
+            <circle cx="237" cy="20" r="4" fill="#c0392b"/>
+            <circle cx="280" cy="55" r="4" fill="#c0392b"/>
+          </svg>
+          <div class="line-chart-axis">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="legend">
+            <span><span class="dot" style="background:#c0392b"></span>over goal</span>
+            <span><span class="dot" style="background:#4a90e2"></span>under goal</span>
+            <span><span class="line"></span>goal</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="v">5h 27m</div><div class="l">Daily avg</div></div>
+          <div class="stat-cell"><div class="v">8h 14m</div><div class="l">Peak (Sat)</div></div>
+          <div class="stat-cell"><div class="v">2 / 7</div><div class="l">Days under goal</div></div>
+        </div>
+      </div>
+
+      <div class="section-h">Top apps · this week</div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="app-row">
+          <div class="app-icon">📱</div>
+          <div class="app-meta"><div class="app-name">TikTok</div><div class="app-sub">avg 2h 03m / day</div></div>
+          <div class="app-time">14h 22m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">📷</div>
+          <div class="app-meta"><div class="app-name">Instagram</div><div class="app-sub">avg 1h 12m / day</div></div>
+          <div class="app-time">8h 28m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">▶️</div>
+          <div class="app-meta"><div class="app-name">YouTube</div><div class="app-sub">avg 47m / day</div></div>
+          <div class="app-time">5h 32m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">💬</div>
+          <div class="app-meta"><div class="app-name">KakaoTalk</div><div class="app-sub">avg 28m / day</div></div>
+          <div class="app-time">3h 16m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">🎮</div>
+          <div class="app-meta"><div class="app-name">Genshin</div><div class="app-sub">avg 22m / day</div></div>
+          <div class="app-time">2h 33m</div>
+          <div class="app-chev">›</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item active"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+  <!-- ========== App detail (drill-down) ========== -->
+  <div class="phone">
+    <div class="phone-label">App detail (tap a row)</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="back-arrow">‹</div>
+      <div class="title" style="flex:1;text-align:center;font-size:14px">TikTok</div>
+      <div class="icon-btn">⋯</div>
+    </div>
+
+    <div class="body-pad">
+
+      <div class="card detail-hero">
+        <div class="detail-emoji">📱</div>
+        <div class="detail-name">TikTok</div>
+        <div class="detail-cat">Social · ranked #1 this week</div>
+      </div>
+
+      <div class="range-pills">
+        <div class="range-pill">Day</div>
+        <div class="range-pill active">Week</div>
+        <div class="range-pill">Month</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:24px;font-weight:800">14h 22m</div>
+        <div style="font-size:11px;color:var(--text-secondary)">this week · 38% of total screen time</div>
+
+        <div class="line-chart-wrap">
+          <svg viewBox="0 0 280 140" preserveAspectRatio="none">
+            <line x1="20" y1="20" x2="280" y2="20" stroke="var(--border)" stroke-width="0.5"/>
+            <line x1="20" y1="70" x2="280" y2="70" stroke="var(--border)" stroke-width="0.5"/>
+            <line x1="20" y1="120" x2="280" y2="120" stroke="var(--border)" stroke-width="0.5"/>
+            <text x="0" y="22" font-size="9" fill="currentColor" opacity="0.5">4h</text>
+            <text x="2" y="72" font-size="9" fill="currentColor" opacity="0.5">2h</text>
+
+            <!-- limit line at 1.5h => of 4h → y = 120 - (1.5/4)*100 = 82.5 -->
+            <line x1="20" y1="82" x2="280" y2="82" stroke="#888" stroke-width="1" stroke-dasharray="4 3"/>
+            <text x="220" y="78" font-size="9" fill="#888">limit 1.5h</text>
+
+            <!-- data Mon 1.4 Tue 2.0 Wed 3.0 Thu 1.7 Fri 3.5 Sat 3.3 Sun 2.4 (out of 4h scale) -->
+            <!-- y = 120 - (val/4)*100 → 85, 70, 45, 78, 32, 38, 60 -->
+            <polyline fill="none" stroke="#4a90e2" stroke-width="2.5" stroke-linejoin="round"
+              points="20,85 63,70 107,45 150,78 193,32 237,38 280,60"/>
+            <polyline fill="rgba(74,144,226,0.10)" stroke="none"
+              points="20,85 63,70 107,45 150,78 193,32 237,38 280,60 280,120 20,120"/>
+
+            <circle cx="20"  cy="85" r="4" fill="#4a90e2"/>
+            <circle cx="63"  cy="70" r="4" fill="#c0392b"/>
+            <circle cx="107" cy="45" r="4" fill="#c0392b"/>
+            <circle cx="150" cy="78" r="4" fill="#c0392b"/>
+            <circle cx="193" cy="32" r="4" fill="#c0392b"/>
+            <circle cx="237" cy="38" r="4" fill="#c0392b"/>
+            <circle cx="280" cy="60" r="4" fill="#c0392b"/>
+          </svg>
+          <div class="line-chart-axis">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="v">2h 03m</div><div class="l">Daily avg</div></div>
+          <div class="stat-cell"><div class="v">3h 18m</div><div class="l">Peak (Sat)</div></div>
+          <div class="stat-cell"><div class="v">42</div><div class="l">Sessions</div></div>
+        </div>
+      </div>
+
+      <div class="section-h">Recent sessions</div>
+      <div class="card" style="padding:0">
+        <div class="session-row"><div class="when">Today · 8:14 PM</div><div>32m</div></div>
+        <div class="session-row"><div class="when">Today · 1:02 PM</div><div>18m</div></div>
+        <div class="session-row"><div class="when">Today · 9:47 AM</div><div>11m</div></div>
+        <div class="session-row"><div class="when">Yesterday · 10:18 PM</div><div>1h 04m</div></div>
+        <div class="session-row"><div class="when">Yesterday · 4:30 PM</div><div>22m</div></div>
+      </div>
+
+      <div class="card" style="background:rgba(74,144,226,0.08);border-color:var(--accent)">
+        <div style="font-weight:700;font-size:13px">⏱️ Set a daily limit</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">You averaged 2h 03m. Cap it at 1h 30m?</div>
+        <div style="margin-top:8px;background:var(--accent);color:#fff;text-align:center;padding:8px;border-radius:8px;font-size:12px;font-weight:600">Add limit</div>
+      </div>
+
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item active"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">
+  <h3>Changes from v1</h3>
+  <ul style="font-size:13px;line-height:1.6">
+    <li>Bar chart → line chart with shaded area under the curve</li>
+    <li>Dashed horizontal goal/limit reference line</li>
+    <li>Over-goal points highlighted red, under-goal blue</li>
+    <li>Brain-strip removed (color of points already conveys it)</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>Good to move on to Goals?</h3>
+  <div class="options">
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>Yes, move on</h3>
+        <p>Wireframe Goals screen next</p>
+      </div>
+    </div>
+    <div class="option" data-choice="tweak" onclick="toggleSelect(this)">
+      <div class="letter">✎</div>
+      <div class="content">
+        <h3>Tweak something</h3>
+        <p>Tell me in terminal</p>
+      </div>
+    </div>
+  </div>
+</div>

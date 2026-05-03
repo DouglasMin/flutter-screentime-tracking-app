@@ -1,0 +1,381 @@
+<h2>History — trends + per-app breakdown</h2>
+<p class="subtitle">Day / Week / Month toggle. Tap an app row to drill into its detail.</p>
+
+<style>
+.phone-row { display: flex; gap: 24px; padding: 12px 4px 16px; flex-wrap: wrap; justify-content: center; }
+.phone {
+  flex: 0 0 280px;
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  display: flex; flex-direction: column;
+  min-height: 600px;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+.phone-notch {
+  width: 80px; height: 18px; background: var(--text-primary);
+  opacity: 0.85; border-radius: 0 0 12px 12px;
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 2;
+}
+.phone-label {
+  position: absolute; top: -12px; left: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; padding: 3px 12px; border-radius: 12px;
+  font-weight: 700;
+}
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 18px 0; font-size: 11px; color: var(--text-secondary);
+  font-weight: 600;
+}
+.app-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px 8px;
+}
+.app-bar .title { font-size: 18px; font-weight: 700; }
+.app-bar .icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--text-primary); cursor: pointer;
+}
+.body-pad { padding: 0 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+
+.range-pills {
+  display: flex; gap: 0; background: var(--bg-tertiary);
+  padding: 3px; border-radius: 10px;
+}
+.range-pill {
+  flex: 1; padding: 7px 0; text-align: center;
+  font-size: 12px; font-weight: 600;
+  border-radius: 8px; color: var(--text-secondary);
+}
+.range-pill.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+.card {
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+}
+
+/* Bar chart */
+.chart {
+  height: 130px;
+  display: flex; align-items: flex-end;
+  gap: 6px; padding: 8px 4px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chart-bar {
+  width: 100%; max-width: 22px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+.chart-bar.muted { background: var(--border); }
+.chart-bar.over { background: #c0392b; }
+.chart-label { font-size: 9px; color: var(--text-secondary); font-weight: 600; }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+.stat-cell { text-align: center; }
+.stat-cell .v { font-size: 16px; font-weight: 800; }
+.stat-cell .l { font-size: 9px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.section-h {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-secondary); font-weight: 700; padding: 0 2px;
+}
+
+.app-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+.app-row:first-child { border-top: none; }
+.app-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--bg-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  border: 1px solid var(--border);
+}
+.app-meta { flex: 1; }
+.app-name { font-weight: 600; }
+.app-sub { font-size: 10px; color: var(--text-secondary); margin-top: 1px; }
+.app-time { font-weight: 700; }
+.app-chev { color: var(--text-secondary); font-size: 14px; }
+
+.brain-strip {
+  display: flex; gap: 3px; align-items: stretch;
+  height: 24px; border-radius: 6px; overflow: hidden;
+  margin-top: 8px;
+}
+.brain-cell { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.bc-0 { background: #d4edda; }
+.bc-1 { background: #fff3cd; }
+.bc-2 { background: #ffe5b4; }
+.bc-3 { background: #f8d7da; }
+.bc-4 { background: #f5c6cb; }
+
+.tab-bar {
+  margin-top: auto;
+  display: flex; justify-content: space-around;
+  padding: 12px 0 18px; border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.tab-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text-secondary); }
+.tab-item.active { color: var(--accent); }
+.tab-item .ic { font-size: 18px; }
+
+/* Detail screen */
+.detail-hero { text-align: center; padding: 14px; }
+.detail-emoji { font-size: 56px; line-height: 1; }
+.detail-name { font-size: 18px; font-weight: 700; margin-top: 6px; }
+.detail-cat { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+.session-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 14px; font-size: 12px;
+  border-top: 1px solid var(--border);
+}
+.session-row:first-child { border-top: none; }
+.session-row .when { color: var(--text-secondary); }
+
+.back-arrow {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--text-primary);
+}
+</style>
+
+<div class="phone-row">
+
+  <!-- ========== History (main) ========== -->
+  <div class="phone">
+    <div class="phone-label">History · main</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="title">History</div>
+      <div class="icon-btn">⋯</div>
+    </div>
+
+    <div class="body-pad">
+
+      <div class="range-pills">
+        <div class="range-pill">Day</div>
+        <div class="range-pill active">Week</div>
+        <div class="range-pill">Month</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div>
+            <div style="font-size:11px;color:var(--text-secondary);font-weight:600">This week · Apr 27 – May 3</div>
+            <div style="font-size:24px;font-weight:800;line-height:1.1;margin-top:2px">38h 12m</div>
+          </div>
+          <div style="font-size:11px;color:#c0392b;font-weight:700">▲ 3h 04m</div>
+        </div>
+
+        <div class="chart">
+          <div class="chart-col"><div class="chart-bar" style="height:40%"></div><div class="chart-label">Mon</div></div>
+          <div class="chart-col"><div class="chart-bar" style="height:55%"></div><div class="chart-label">Tue</div></div>
+          <div class="chart-col"><div class="chart-bar over" style="height:80%"></div><div class="chart-label">Wed</div></div>
+          <div class="chart-col"><div class="chart-bar" style="height:48%"></div><div class="chart-label">Thu</div></div>
+          <div class="chart-col"><div class="chart-bar over" style="height:90%"></div><div class="chart-label">Fri</div></div>
+          <div class="chart-col"><div class="chart-bar over" style="height:100%"></div><div class="chart-label">Sat</div></div>
+          <div class="chart-col"><div class="chart-bar muted" style="height:65%"></div><div class="chart-label">Sun</div></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="v">5h 27m</div><div class="l">Daily avg</div></div>
+          <div class="stat-cell"><div class="v">8h 14m</div><div class="l">Peak (Sat)</div></div>
+          <div class="stat-cell"><div class="v">2 / 7</div><div class="l">Days under goal</div></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="font-size:10px;color:var(--text-secondary);font-weight:600;margin-bottom:4px">Brainrot level by day</div>
+          <div class="brain-strip">
+            <div class="brain-cell bc-1">😊</div>
+            <div class="brain-cell bc-2">😐</div>
+            <div class="brain-cell bc-3">😩</div>
+            <div class="brain-cell bc-2">😐</div>
+            <div class="brain-cell bc-3">😩</div>
+            <div class="brain-cell bc-4">🤯</div>
+            <div class="brain-cell bc-2">😐</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-h">Top apps · this week</div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div class="app-row">
+          <div class="app-icon">📱</div>
+          <div class="app-meta"><div class="app-name">TikTok</div><div class="app-sub">avg 2h 03m / day</div></div>
+          <div class="app-time">14h 22m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">📷</div>
+          <div class="app-meta"><div class="app-name">Instagram</div><div class="app-sub">avg 1h 12m / day</div></div>
+          <div class="app-time">8h 28m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">▶️</div>
+          <div class="app-meta"><div class="app-name">YouTube</div><div class="app-sub">avg 47m / day</div></div>
+          <div class="app-time">5h 32m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">💬</div>
+          <div class="app-meta"><div class="app-name">KakaoTalk</div><div class="app-sub">avg 28m / day</div></div>
+          <div class="app-time">3h 16m</div>
+          <div class="app-chev">›</div>
+        </div>
+        <div class="app-row">
+          <div class="app-icon">🎮</div>
+          <div class="app-meta"><div class="app-name">Genshin</div><div class="app-sub">avg 22m / day</div></div>
+          <div class="app-time">2h 33m</div>
+          <div class="app-chev">›</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item active"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+  <!-- ========== App detail (drill-down) ========== -->
+  <div class="phone">
+    <div class="phone-label">App detail (tap a row)</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="back-arrow">‹</div>
+      <div class="title" style="flex:1;text-align:center;font-size:14px">TikTok</div>
+      <div class="icon-btn">⋯</div>
+    </div>
+
+    <div class="body-pad">
+
+      <div class="card detail-hero">
+        <div class="detail-emoji">📱</div>
+        <div class="detail-name">TikTok</div>
+        <div class="detail-cat">Social · ranked #1 this week</div>
+      </div>
+
+      <div class="range-pills">
+        <div class="range-pill">Day</div>
+        <div class="range-pill active">Week</div>
+        <div class="range-pill">Month</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:24px;font-weight:800">14h 22m</div>
+        <div style="font-size:11px;color:var(--text-secondary)">this week · 38% of total screen time</div>
+
+        <div class="chart">
+          <div class="chart-col"><div class="chart-bar" style="height:35%"></div><div class="chart-label">Mon</div></div>
+          <div class="chart-col"><div class="chart-bar" style="height:50%"></div><div class="chart-label">Tue</div></div>
+          <div class="chart-col"><div class="chart-bar over" style="height:75%"></div><div class="chart-label">Wed</div></div>
+          <div class="chart-col"><div class="chart-bar" style="height:42%"></div><div class="chart-label">Thu</div></div>
+          <div class="chart-col"><div class="chart-bar over" style="height:88%"></div><div class="chart-label">Fri</div></div>
+          <div class="chart-col"><div class="chart-bar over" style="height:100%"></div><div class="chart-label">Sat</div></div>
+          <div class="chart-col"><div class="chart-bar" style="height:60%"></div><div class="chart-label">Sun</div></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="v">2h 03m</div><div class="l">Daily avg</div></div>
+          <div class="stat-cell"><div class="v">3h 18m</div><div class="l">Peak (Sat)</div></div>
+          <div class="stat-cell"><div class="v">42</div><div class="l">Sessions</div></div>
+        </div>
+      </div>
+
+      <div class="section-h">Recent sessions</div>
+      <div class="card" style="padding:0">
+        <div class="session-row"><div class="when">Today · 8:14 PM</div><div>32m</div></div>
+        <div class="session-row"><div class="when">Today · 1:02 PM</div><div>18m</div></div>
+        <div class="session-row"><div class="when">Today · 9:47 AM</div><div>11m</div></div>
+        <div class="session-row"><div class="when">Yesterday · 10:18 PM</div><div>1h 04m</div></div>
+        <div class="session-row"><div class="when">Yesterday · 4:30 PM</div><div>22m</div></div>
+      </div>
+
+      <div class="card" style="background:rgba(74,144,226,0.08);border-color:var(--accent)">
+        <div style="font-weight:700;font-size:13px">⏱️ Set a daily limit</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">You averaged 2h 03m. Cap it at 1h 30m?</div>
+        <div style="margin-top:8px;background:var(--accent);color:#fff;text-align:center;padding:8px;border-radius:8px;font-size:12px;font-weight:600">Add limit</div>
+      </div>
+
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item active"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">
+  <h3>Notes / call-outs</h3>
+  <ul style="font-size:13px;line-height:1.6">
+    <li><strong>iOS limitation:</strong> Family Controls API gives event/threshold callbacks, not raw per-app totals like Android. Per-app numbers shown here will require a <em>DeviceActivityMonitor</em> extension that aggregates events across category buckets — and may be coarser than Android's <code>UsageStatsManager</code>. We may have to render iOS as <em>category</em> rows ("Social: 4h 12m") instead of per-app.</li>
+    <li><strong>Brain strip</strong> at the bottom of the chart card is a quick visual: 7 cells colored by brainrot level, helps you spot streaks.</li>
+    <li><strong>App detail</strong> ends with an inline "Add limit" suggestion — a soft entry into the Goals flow without forcing a tab switch.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>What to change?</h3>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>Looks right — move on to Goals</h3>
+        <p>Wireframe Goals screen next</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-strip" onclick="toggleSelect(this)">
+      <div class="letter">1</div>
+      <div class="content">
+        <h3>Drop the brain-strip row</h3>
+        <p>Chart already shows it; strip is duplicative</p>
+      </div>
+    </div>
+    <div class="option" data-choice="line-chart" onclick="toggleSelect(this)">
+      <div class="letter">2</div>
+      <div class="content">
+        <h3>Use a line chart instead of bars</h3>
+        <p>Smoother trend feel; less "this day was bad" emphasis</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-detail-add-limit" onclick="toggleSelect(this)">
+      <div class="letter">3</div>
+      <div class="content">
+        <h3>Drop the "Add limit" suggestion on detail</h3>
+        <p>Keep app-detail purely informational; force users to use Goals tab</p>
+      </div>
+    </div>
+    <div class="option" data-choice="other" onclick="toggleSelect(this)">
+      <div class="letter">?</div>
+      <div class="content">
+        <h3>Something else</h3>
+        <p>Tell me in the terminal</p>
+      </div>
+    </div>
+  </div>
+</div>

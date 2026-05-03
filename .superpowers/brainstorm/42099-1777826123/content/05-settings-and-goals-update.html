@@ -1,0 +1,515 @@
+<h2>Settings + Goals (block toggle added)</h2>
+<p class="subtitle">Last main tab. Plus the small Add-Limit sheet update with the new shield toggle.</p>
+
+<style>
+.phone-row { display: flex; gap: 24px; padding: 12px 4px 16px; flex-wrap: wrap; justify-content: center; }
+.phone {
+  flex: 0 0 280px;
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  display: flex; flex-direction: column;
+  min-height: 600px;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+.phone-notch {
+  width: 80px; height: 18px; background: var(--text-primary);
+  opacity: 0.85; border-radius: 0 0 12px 12px;
+  position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 2;
+}
+.phone-label {
+  position: absolute; top: -12px; left: 16px;
+  background: var(--accent); color: #fff;
+  font-size: 12px; padding: 3px 12px; border-radius: 12px;
+  font-weight: 700;
+}
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 18px 0; font-size: 11px; color: var(--text-secondary);
+  font-weight: 600;
+}
+.app-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px 8px;
+}
+.app-bar .title { font-size: 18px; font-weight: 700; }
+.app-bar .icon-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--text-primary);
+}
+.body-pad { padding: 0 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+
+.section-h {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-secondary); font-weight: 700; padding: 0 2px; margin-top: 4px;
+}
+
+.tab-bar {
+  margin-top: auto;
+  display: flex; justify-content: space-around;
+  padding: 12px 0 18px; border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+.tab-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text-secondary); }
+.tab-item.active { color: var(--accent); }
+.tab-item .ic { font-size: 18px; }
+
+/* Settings list */
+.list-group {
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.list-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+.list-row:first-child { border-top: none; }
+.list-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: #fff;
+}
+.li-blue { background: #4a90e2; }
+.li-green { background: #27ae60; }
+.li-orange { background: #f5a623; }
+.li-red { background: #c0392b; }
+.li-purple { background: #8e44ad; }
+.li-gray { background: #6c757d; }
+.list-label { flex: 1; font-weight: 500; }
+.list-value {
+  color: var(--text-secondary); font-size: 12px;
+  display: flex; align-items: center; gap: 4px;
+}
+.chev { color: var(--text-secondary); font-size: 14px; }
+.status-badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.bd-on { background: rgba(39,174,96,0.15); color: #1e7e3a; }
+.bd-off { background: rgba(192,57,43,0.15); color: #c0392b; }
+.bd-warn { background: rgba(245,166,35,0.15); color: #b8731a; }
+
+.toggle {
+  width: 36px; height: 22px; border-radius: 11px;
+  background: var(--accent);
+  position: relative;
+}
+.toggle::after {
+  content: ''; position: absolute; right: 2px; top: 2px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle.off { background: var(--border); }
+.toggle.off::after { left: 2px; right: auto; }
+
+/* Sheet (reused) */
+.sheet-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 5;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.sheet {
+  background: var(--bg-secondary);
+  border-radius: 20px 20px 0 0;
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  max-height: 92%;
+  overflow-y: auto;
+}
+.sheet-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--border);
+  align-self: center;
+}
+.sheet-title { font-size: 16px; font-weight: 700; text-align: center; }
+.sheet-row { display: flex; flex-direction: column; gap: 6px; }
+.sheet-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.seg-control {
+  display: flex; gap: 0; background: var(--bg-tertiary);
+  padding: 3px; border-radius: 10px;
+}
+.seg-item {
+  flex: 1; padding: 8px 0; text-align: center;
+  font-size: 12px; font-weight: 600;
+  border-radius: 8px; color: var(--text-secondary);
+}
+.seg-item.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.input-row {
+  display: flex; align-items: center;
+  background: var(--bg-tertiary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+}
+.input-row .lbl { flex: 1; font-weight: 600; }
+.input-row .val { color: var(--text-secondary); }
+.input-row.tappable .val { color: var(--accent); font-weight: 600; }
+.slider-track {
+  height: 6px; border-radius: 3px;
+  background: var(--bg-tertiary);
+  position: relative;
+}
+.slider-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: var(--accent); border-radius: 3px;
+}
+.slider-thumb {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.notif-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg-tertiary);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+}
+.shield-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  background: rgba(142,68,173,0.08);
+  border: 1px solid #8e44ad;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+}
+.shield-row .meta { flex: 1; }
+.shield-row .meta .h { font-weight: 700; font-size: 13px; }
+.shield-row .meta .s { color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+.sheet-actions { display: flex; gap: 10px; padding-top: 4px; }
+.btn { flex: 1; padding: 12px; border-radius: 10px; text-align: center; font-weight: 700; font-size: 13px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); }
+
+.shield-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  background: rgba(142,68,173,0.15); color: #6c2db5;
+  font-size: 9px; padding: 2px 6px; border-radius: 8px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+}
+
+/* Goals card reused */
+.goal-card {
+  background: var(--bg-tertiary);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+}
+.goal-head { display: flex; align-items: center; gap: 10px; }
+.goal-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bg-secondary);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  border: 1px solid var(--border);
+}
+.goal-meta { flex: 1; min-width: 0; }
+.goal-name { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.goal-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+.goal-status-pill {
+  font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+}
+.pill-over { background: rgba(192,57,43,0.15); color: #c0392b; }
+.progress-bar { height: 8px; border-radius: 4px; background: var(--bg-secondary); overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; border-radius: 4px; background: #c0392b; }
+.progress-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
+</style>
+
+<div class="phone-row">
+
+  <!-- ========== Add Limit sheet — v2 with Block toggle ========== -->
+  <div class="phone">
+    <div class="phone-label">Add limit · v2 (with block)</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar"><div class="title" style="opacity:0.4">Goals</div><div class="icon-btn" style="opacity:0.4">+</div></div>
+
+    <div class="body-pad" style="opacity:0.25">
+      <div class="goal-card">
+        <div class="goal-head">
+          <div class="goal-icon">📱</div>
+          <div class="goal-meta">
+            <div class="goal-name">TikTok <span class="shield-badge">🛡 blocks</span></div>
+            <div class="goal-sub">limit 1h 30m / day</div>
+          </div>
+          <div class="goal-status-pill pill-over">over</div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="progress-row"><span>2h 14m today</span><span style="color:#c0392b">+44m past limit · shielded</span></div>
+      </div>
+    </div>
+
+    <div class="sheet-backdrop">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">New limit</div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Type</div>
+          <div class="seg-control">
+            <div class="seg-item active">App</div>
+            <div class="seg-item">Category</div>
+            <div class="seg-item">Total</div>
+          </div>
+        </div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Pick app</div>
+          <div class="input-row tappable"><div class="lbl">📱 TikTok</div><div class="val">Change ›</div></div>
+        </div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Daily limit</div>
+          <div class="input-row" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline">
+              <span style="font-weight:600">1h 30m</span>
+              <span style="font-size:11px;color:var(--text-secondary)">avg now: 2h 03m</span>
+            </div>
+            <div class="slider-track">
+              <div class="slider-fill" style="width:45%"></div>
+              <div class="slider-thumb" style="left:45%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW shield toggle row -->
+        <div class="sheet-row">
+          <div class="sheet-label">When limit is hit</div>
+          <div class="shield-row">
+            <div class="meta">
+              <div class="h">🛡 Block app</div>
+              <div class="s">Shield TikTok when you reach 1h 30m. Apple's block screen replaces the app until tomorrow. Needs Family Controls (already granted).</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+        </div>
+
+        <div class="sheet-row">
+          <div class="sheet-label">Notify me at</div>
+          <div class="notif-row"><span>50% used (45m)</span><div class="toggle off"></div></div>
+          <div class="notif-row"><span>80% used (1h 12m)</span><div class="toggle"></div></div>
+          <div class="notif-row"><span>100% reached</span><div class="toggle"></div></div>
+        </div>
+
+        <div class="sheet-actions">
+          <div class="btn btn-secondary">Cancel</div>
+          <div class="btn btn-primary">Save</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Settings ========== -->
+  <div class="phone">
+    <div class="phone-label">Settings</div>
+    <div class="phone-notch"></div>
+    <div class="status-bar"><span>9:41</span><span>● ●● ▣</span></div>
+    <div class="app-bar">
+      <div class="title">Settings</div>
+      <div class="icon-btn">?</div>
+    </div>
+
+    <div class="body-pad">
+
+      <div class="section-h">Permissions</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-blue">⏰</div>
+          <div class="list-label">Screen Time access</div>
+          <span class="status-badge bd-on">on</span>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-orange">🔔</div>
+          <div class="list-label">Notifications</div>
+          <span class="status-badge bd-on">on</span>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-purple">🛡</div>
+          <div class="list-label">App blocking</div>
+          <span class="status-badge bd-warn">setup</span>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <div class="section-h">Brainrot scale</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-blue">📏</div>
+          <div class="list-label">Hour thresholds</div>
+          <div class="list-value">3 / 5 / 8 h</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-blue">📚</div>
+          <div class="list-label">Use study time in calc</div>
+          <div class="toggle"></div>
+        </div>
+      </div>
+
+      <div class="section-h">Widgets</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-green">🏠</div>
+          <div class="list-label">Add to home screen</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-green">🔒</div>
+          <div class="list-label">Add to lock screen</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-green">🎬</div>
+          <div class="list-label">Replay tutorial</div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <div class="section-h">Notifications</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-orange">🔔</div>
+          <div class="list-label">Limit alerts</div>
+          <div class="toggle"></div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-orange">🌙</div>
+          <div class="list-label">Quiet hours</div>
+          <div class="list-value">11pm – 7am</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-orange">📅</div>
+          <div class="list-label">Daily summary</div>
+          <div class="list-value">9:00 PM</div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <div class="section-h">Appearance</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-gray">🎨</div>
+          <div class="list-label">Theme</div>
+          <div class="list-value">System</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-gray">🌐</div>
+          <div class="list-label">Language</div>
+          <div class="list-value">한국어</div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <div class="section-h">Data &amp; privacy</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-green">📤</div>
+          <div class="list-label">Export my data</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-red">🗑</div>
+          <div class="list-label">Delete all data</div>
+          <div class="chev">›</div>
+        </div>
+        <div class="list-row">
+          <div class="list-icon li-gray">📄</div>
+          <div class="list-label">Privacy policy</div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <div class="section-h">About</div>
+      <div class="list-group">
+        <div class="list-row">
+          <div class="list-icon li-gray">ℹ️</div>
+          <div class="list-label">Version</div>
+          <div class="list-value">1.0.0 (1)</div>
+        </div>
+      </div>
+
+      <div style="height:8px"></div>
+    </div>
+
+    <div class="tab-bar">
+      <div class="tab-item"><span class="ic">🏠</span><span>Home</span></div>
+      <div class="tab-item"><span class="ic">📊</span><span>History</span></div>
+      <div class="tab-item"><span class="ic">🎯</span><span>Goals</span></div>
+      <div class="tab-item active"><span class="ic">⚙️</span><span>Settings</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section">
+  <h3>Notes</h3>
+  <ul style="font-size:13px;line-height:1.6">
+    <li><strong>Goals card</strong> now shows a small <span class="shield-badge">🛡 blocks</span> badge when blocking is on, and the progress sub-text says "shielded" when the limit was hit.</li>
+    <li><strong>Add Limit sheet</strong> gains a purple "Block app" row above the notify list. Default OFF (heavier permission). Description tells the user what it does and that Family Controls is already granted (or will be requested if not).</li>
+    <li><strong>Settings · App blocking</strong> shows "setup" badge until the user enables it for the first time → on iOS this is auto (Family Controls covers it), on Android it sends them to grant AccessibilityService.</li>
+    <li><strong>Brainrot scale</strong> section lets users tune the hour thresholds (3/5/8 default) — power-users can make their character harder/easier to "rot."</li>
+    <li><strong>Use study time in calc</strong> toggle: when on, study time partially offsets brainrot ("you watched 4h of TikTok, but you also studied 3h, so net = mild rot").</li>
+    <li><strong>Quiet hours / Daily summary</strong> are stock niceties.</li>
+  </ul>
+</div>
+
+<div class="section">
+  <h3>Settings tweaks?</h3>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="approve" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content">
+        <h3>Looks right — move on to widgets</h3>
+        <p>4 widget surfaces: iOS home / iOS lock / Android home / Android lock</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-thresholds" onclick="toggleSelect(this)">
+      <div class="letter">1</div>
+      <div class="content">
+        <h3>Drop "Brainrot scale · Hour thresholds"</h3>
+        <p>Use fixed scale, no user tuning — simpler to reason about</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-study-toggle" onclick="toggleSelect(this)">
+      <div class="letter">2</div>
+      <div class="content">
+        <h3>Drop "Use study time in calc"</h3>
+        <p>Brainrot = pure screen time, study target lives separately</p>
+      </div>
+    </div>
+    <div class="option" data-choice="drop-quiet" onclick="toggleSelect(this)">
+      <div class="letter">3</div>
+      <div class="content">
+        <h3>Drop Quiet hours / Daily summary</h3>
+        <p>Limit alerts only — keep notifications minimal</p>
+      </div>
+    </div>
+    <div class="option" data-choice="other" onclick="toggleSelect(this)">
+      <div class="letter">?</div>
+      <div class="content">
+        <h3>Something else</h3>
+        <p>Tell me in the terminal</p>
+      </div>
+    </div>
+  </div>
+</div>
