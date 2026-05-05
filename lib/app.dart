@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
 class BrainrotApp extends StatelessWidget {
@@ -7,14 +8,11 @@ class BrainrotApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Brainrot',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Brainrot')),
-        body: const Center(child: Text('Hello, brain.')),
-      ),
+      routerConfig: AppRouter.build(),
     );
   }
 }
