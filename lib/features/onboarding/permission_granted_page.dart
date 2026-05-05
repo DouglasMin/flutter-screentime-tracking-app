@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:permission_handler/permission_handler.dart';
+
+import '../../core/platform/notification_service.dart';
 
 class PermissionGrantedPage extends StatefulWidget {
   const PermissionGrantedPage({super.key});
@@ -11,12 +12,13 @@ class PermissionGrantedPage extends StatefulWidget {
 
 class _PermissionGrantedPageState extends State<PermissionGrantedPage> {
   bool _requesting = false;
+  final _notificationService = NotificationService();
 
   Future<void> _continue() async {
     setState(() => _requesting = true);
     
-    // Request notification permission
-    await Permission.notification.request();
+    // Request notification permission via MethodChannel
+    await _notificationService.requestPermission();
     
     if (!mounted) return;
     context.go('/onboarding/widget-tutorial');
