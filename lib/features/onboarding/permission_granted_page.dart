@@ -1,8 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-class PermissionGrantedPage extends StatelessWidget {
+class PermissionGrantedPage extends StatefulWidget {
   const PermissionGrantedPage({super.key});
+
+  @override
+  State<PermissionGrantedPage> createState() => _PermissionGrantedPageState();
+}
+
+class _PermissionGrantedPageState extends State<PermissionGrantedPage> {
+  bool _requesting = false;
+
+  Future<void> _continue() async {
+    setState(() => _requesting = true);
+    
+    // Request notification permission
+    await Permission.notification.request();
+    
+    if (!mounted) return;
+    context.go('/onboarding/widget-tutorial');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +70,14 @@ class PermissionGrantedPage extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () => context.go('/onboarding/widget-tutorial'),
-                  child: const Text('Continue'),
+                  onPressed: _requesting ? null : _continue,
+                  child: _requesting
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Continue'),
                 ),
               ),
             ],
