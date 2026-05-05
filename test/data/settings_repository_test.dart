@@ -28,4 +28,10 @@ void main() {
     await repo.setStudyOffsetEnabled(true);
     expect(await repo.getStudyOffsetEnabled(), true);
   });
+
+  test('onboarding complete flag defaults to false', () async {
+    expect(await repo.getOnboardingComplete(), false);
+    await repo.setOnboardingComplete(true);
+    expect(await repo.getOnboardingComplete(), true);
+  });
 }

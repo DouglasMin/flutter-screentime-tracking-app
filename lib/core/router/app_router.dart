@@ -5,16 +5,46 @@ import '../../features/goals/goals_page.dart';
 import '../../features/history/app_detail_page.dart';
 import '../../features/history/history_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/onboarding/intro_page.dart';
+import '../../features/onboarding/permission_declined_page.dart';
+import '../../features/onboarding/permission_explainer_page.dart';
+import '../../features/onboarding/permission_granted_page.dart';
+import '../../features/onboarding/widget_tutorial_page.dart';
 import '../../features/settings/brainrot_scale_page.dart';
 import '../../features/settings/settings_page.dart';
+import '../../features/splash/splash_page.dart';
 
 class AppRouter {
   const AppRouter._();
 
   static GoRouter build() {
     return GoRouter(
-      initialLocation: '/home',
+      initialLocation: '/splash',
       routes: [
+        GoRoute(
+          path: '/splash',
+          builder: (_, __) => const SplashPage(),
+        ),
+        GoRoute(
+          path: '/onboarding/intro',
+          builder: (_, __) => const IntroPage(),
+        ),
+        GoRoute(
+          path: '/onboarding/permission',
+          builder: (_, __) => const PermissionExplainerPage(),
+        ),
+        GoRoute(
+          path: '/onboarding/granted',
+          builder: (_, __) => const PermissionGrantedPage(),
+        ),
+        GoRoute(
+          path: '/onboarding/declined',
+          builder: (_, __) => const PermissionDeclinedPage(),
+        ),
+        GoRoute(
+          path: '/onboarding/widget-tutorial',
+          builder: (_, __) => const WidgetTutorialPage(),
+        ),
         StatefulShellRoute.indexedStack(
           builder: (ctx, state, navShell) => _Shell(navShell: navShell),
           branches: [

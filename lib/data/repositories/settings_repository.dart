@@ -8,6 +8,7 @@ class SettingsRepository {
 
   static const _thresholdsKey = 'brainrot_thresholds_minutes';
   static const _studyOffsetKey = 'study_offset_enabled';
+  static const _onboardingCompleteKey = 'onboarding_complete';
 
   Future<List<int>> getThresholdsMinutes() async {
     final v = await _get(_thresholdsKey);
@@ -25,6 +26,14 @@ class SettingsRepository {
 
   Future<void> setStudyOffsetEnabled(bool v) =>
       _put(_studyOffsetKey, v.toString());
+
+  Future<bool> getOnboardingComplete() async {
+    final v = await _get(_onboardingCompleteKey);
+    return v == 'true';
+  }
+
+  Future<void> setOnboardingComplete(bool v) =>
+      _put(_onboardingCompleteKey, v.toString());
 
   Future<String?> _get(String key) async {
     final row = await (_db.select(_db.settingsKv)
