@@ -5,6 +5,7 @@ import '../../features/goals/goals_page.dart';
 import '../../features/history/app_detail_page.dart';
 import '../../features/history/history_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/settings/brainrot_scale_page.dart';
 import '../../features/settings/settings_page.dart';
 
 class AppRouter {
@@ -54,6 +55,12 @@ class AppRouter {
                 GoRoute(
                   path: '/settings',
                   builder: (_, __) => const SettingsPage(),
+                  routes: [
+                    GoRoute(
+                      path: 'brainrot-scale',
+                      builder: (_, __) => const BrainrotScalePage(),
+                    ),
+                  ],
                 ),
               ],
             ),
