@@ -15,9 +15,18 @@ class _FakeGrantSvc implements ScreenTimePermissionService {
   Future<void> openSystemSettings() async {}
 }
 
+class _FakeDeclineSvc implements ScreenTimePermissionService {
+  @override
+  Future<bool> hasPermission() async => false;
+  @override
+  Future<bool> requestAuthorization() async => false;
+  @override
+  Future<void> openSystemSettings() async {}
+}
+
 void main() {
   testWidgets(
-    'stub permission service routes to declined branch',
+    'stub permission service routes to granted branch (stub returns true for testing)',
     (tester) async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
@@ -34,7 +43,33 @@ void main() {
       // skip intro to permission
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
-      // tap Continue → stub returns false → declined
+      // tap Continue → stub returns true → granted
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.text('You\'re in!'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'overriding service to decline routes to declined branch',
+    (tester) async {
+      final db = AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            screenTimePermissionServiceProvider
+                .overrideWithValue(_FakeDeclineSvc()),
+          ],
+          child: const BrainrotApp(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.text('Limited functionality'), findsOneWidget);
