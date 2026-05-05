@@ -1,5 +1,4 @@
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:brainrot/app.dart';
@@ -38,7 +37,7 @@ void main() {
       // tap Continue → stub returns false → declined
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.text('declined · TODO'), findsOneWidget);
+      expect(find.text('Limited functionality'), findsOneWidget);
     },
   );
 
@@ -64,7 +63,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.text('granted · TODO'), findsOneWidget);
+      expect(find.text('You\'re in!'), findsOneWidget);
     },
   );
 }

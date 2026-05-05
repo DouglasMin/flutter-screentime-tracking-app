@@ -22,7 +22,8 @@ void main() {
     // wait past minimum splash delay + flag read
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pumpAndSettle();
-    expect(find.text('intro · TODO'), findsOneWidget);
+    // Should show intro page with Skip button
+    expect(find.text('Skip'), findsOneWidget);
   });
 
   testWidgets(
