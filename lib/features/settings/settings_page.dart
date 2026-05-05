@@ -190,11 +190,11 @@ class SettingsPage extends ConsumerWidget {
 
           // ─── ABOUT ──────────────────────────────────────────
           const SettingsSectionHeader('ABOUT'),
-          SettingsGroup(
+          const SettingsGroup(
             children: [
               SettingsRow(
                 icon: Icons.info_outline,
-                iconColor: const Color(0xFF6C757D),
+                iconColor: Color(0xFF6C757D),
                 label: 'Version',
                 value: '1.0.0 (1)',
               ),
