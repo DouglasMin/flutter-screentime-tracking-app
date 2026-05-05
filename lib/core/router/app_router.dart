@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/goals/goals_page.dart';
+import '../../features/history/app_detail_page.dart';
 import '../../features/history/history_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/settings/settings_page.dart';
@@ -29,6 +30,14 @@ class AppRouter {
                 GoRoute(
                   path: '/history',
                   builder: (_, __) => const HistoryPage(),
+                  routes: [
+                    GoRoute(
+                      path: 'app/:bundleId',
+                      builder: (_, state) => AppDetailPage(
+                        bundleId: state.pathParameters['bundleId']!,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

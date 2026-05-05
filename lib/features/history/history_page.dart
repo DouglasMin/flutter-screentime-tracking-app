@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format/duration_format.dart';
+import 'mock_top_apps_provider.dart';
 import 'mock_week_provider.dart';
 import 'widgets/usage_line_chart.dart';
 
@@ -27,6 +29,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     );
     final daysUnderGoal =
         week.where((s) => s.totalScreenTime.inMinutes < 300).length;
+    final topApps = ref.watch(mockWeeklyTopAppsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('History')),
@@ -96,6 +99,52 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              'TOP APPS · THIS WEEK',
+              style: TextStyle(
+                fontSize: 11,
+                color: Colors.grey,
+                letterSpacing: 0.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < topApps.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, indent: 56),
+                  ListTile(
+                    leading: const Icon(Icons.apps),
+                    title: Text(topApps[i].displayName),
+                    subtitle: Text(
+                      'avg ${formatHm(Duration(minutes: topApps[i].duration.inMinutes ~/ 7))} / day',
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          formatHm(topApps[i].duration),
+                          style:
+                              const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const Icon(Icons.chevron_right, color: Colors.grey),
+                      ],
+                    ),
+                    onTap: () => context.go(
+                      '/history/app/${topApps[i].bundleId}',
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
