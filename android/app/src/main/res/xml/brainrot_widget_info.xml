@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    `widgetCategory="home_screen|keyguard"` opts the widget into the lock screen
+    on Android 16 QPR1+; on older Android the system silently filters it back to
+    home only. No code changes required when devices upgrade.
+    Reference: https://android-developers.googleblog.com/2025/03/widgets-on-lock-screen-faq.html
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen|keyguard"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:description="@string/brainrot_widget_description" />

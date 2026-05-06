@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("kotlin-android")
+    id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -17,6 +18,10 @@ android {
 
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17.toString()
+    }
+
+    buildFeatures {
+        compose = true
     }
 
     defaultConfig {
@@ -41,4 +46,13 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Jetpack Glance — official Compose-style API for AppWidgets.
+    // Same widget renders on Home (always) and Lock (Android 16 QPR1+) when the
+    // <appwidget-provider> declares android:widgetCategory="home_screen|keyguard".
+    // Reference: https://developer.android.com/develop/ui/compose/glance
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
 }
