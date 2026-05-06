@@ -6,9 +6,12 @@ import '../../features/history/app_detail_page.dart';
 import '../../features/history/history_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/onboarding/intro_page.dart';
-import '../../features/onboarding/permission_declined_page.dart';
-import '../../features/onboarding/permission_explainer_page.dart';
+import '../../features/onboarding/notification_permission_page.dart';
 import '../../features/onboarding/widget_tutorial_page.dart';
+
+// Screen Time onboarding pages (PermissionExplainerPage, PermissionDeclinedPage)
+// are intentionally not routed in Phase 7. They land back in onboarding when
+// Phase 11 ships the Family Controls native integration.
 import '../../features/settings/brainrot_scale_page.dart';
 import '../../features/settings/settings_page.dart';
 import '../../features/splash/splash_page.dart';
@@ -29,12 +32,8 @@ class AppRouter {
           builder: (_, __) => const IntroPage(),
         ),
         GoRoute(
-          path: '/onboarding/permission',
-          builder: (_, __) => const PermissionExplainerPage(),
-        ),
-        GoRoute(
-          path: '/onboarding/declined',
-          builder: (_, __) => const PermissionDeclinedPage(),
+          path: '/onboarding/notification',
+          builder: (_, __) => const NotificationPermissionPage(),
         ),
         GoRoute(
           path: '/onboarding/widget-tutorial',

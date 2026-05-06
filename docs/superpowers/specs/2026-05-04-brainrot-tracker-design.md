@@ -67,19 +67,37 @@ WIDGETS (live outside the app)
 
 ---
 
-## 4. Onboarding flow (8 screens)
+## 4. Onboarding flow
+
+### Phase 7 (current) — notification permission only
+
+The Phase 7 onboarding asks only for the notification permission, because that
+is the only platform permission with a real native implementation in this
+phase. The Screen Time / Family Controls flow is deferred until Phase 11 lands
+the Apple Family Controls entitlement and the native `AuthorizationCenter`
+integration; routing it through onboarding while it is a stub creates a
+confusing dead-end (the page describes a permission the app cannot yet ask for,
+and gates the only working permission behind a stub that always denies).
 
 | # | Screen              | Purpose |
 |---|---------------------|---------|
 | 1 | Intro slide 1       | "Your brain on screens" — value prop |
 | 2 | Intro slide 2       | How it works — character reacts to phone time |
 | 3 | Intro slide 3       | Privacy — data stays on device |
-| 4 | Pre-prompt          | Explain why we need Screen Time / Usage Access permission |
-| 5 | System sheet        | iOS: `AuthorizationCenter.requestAuthorization(.individual)` / Android: `Settings.ACTION_USAGE_ACCESS_SETTINGS` intent |
-| 6a | Granted             | "You're in" + ask for notifications permission |
-| 6b | Declined fallback   | Explain limited functionality, deep-link to Settings |
-| 7 | Widget tutorial     | Bundled animation (~1MB GIF/MP4) showing the long-press → + → add gesture per platform |
-| 8 | Enter app           | "All set" → Home tab |
+| 4 | Notification prompt | Single explainer + Continue → `UNUserNotificationCenter.requestAuthorization`. "Maybe later" skips the system sheet but still proceeds. |
+| 5 | Widget tutorial     | Bundled animation showing the long-press → + → add gesture per platform |
+| 6 | Enter app           | "All set" → Home tab |
+
+### Phase 11 (later) — Screen Time pre-prompt inserted
+
+When Phase 11 ships the iOS Family Controls native integration, a Screen Time
+pre-prompt page (and its declined fallback) is inserted before the notification
+prompt. The Phase 11 flow becomes: intro slides → Screen Time pre-prompt →
+system sheet → granted/declined branch → notification prompt → widget tutorial.
+The dormant `PermissionExplainerPage` and `PermissionDeclinedPage` source files
+remain in the codebase for Phase 11 to re-route. Once routing is restored, both
+pages need their copy aligned with the actual flow (e.g. the explainer should
+mention that two prompts are coming).
 
 **Removed from onboarding** (deferred to manual action from main tabs):
 - Pick study target

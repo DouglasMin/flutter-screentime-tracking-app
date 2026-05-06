@@ -59,7 +59,7 @@ class _IntroPageState extends State<IntroPage> {
                   maintainAnimation: true,
                   maintainState: true,
                   child: TextButton(
-                    onPressed: () => context.go('/onboarding/permission'),
+                    onPressed: () => context.go('/onboarding/notification'),
                     child: const Text('Skip', style: TextStyle(fontSize: 14)),
                   ),
                 ),
@@ -83,7 +83,7 @@ class _IntroPageState extends State<IntroPage> {
                 child: FilledButton(
                   onPressed: () {
                     if (isLast) {
-                      context.go('/onboarding/permission');
+                      context.go('/onboarding/notification');
                     } else {
                       _controller.nextPage(
                         duration: const Duration(milliseconds: 240),
