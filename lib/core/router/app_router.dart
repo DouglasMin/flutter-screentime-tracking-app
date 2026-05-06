@@ -8,7 +8,6 @@ import '../../features/home/home_page.dart';
 import '../../features/onboarding/intro_page.dart';
 import '../../features/onboarding/permission_declined_page.dart';
 import '../../features/onboarding/permission_explainer_page.dart';
-import '../../features/onboarding/permission_granted_page.dart';
 import '../../features/onboarding/widget_tutorial_page.dart';
 import '../../features/settings/brainrot_scale_page.dart';
 import '../../features/settings/settings_page.dart';
@@ -32,10 +31,6 @@ class AppRouter {
         GoRoute(
           path: '/onboarding/permission',
           builder: (_, __) => const PermissionExplainerPage(),
-        ),
-        GoRoute(
-          path: '/onboarding/granted',
-          builder: (_, __) => const PermissionGrantedPage(),
         ),
         GoRoute(
           path: '/onboarding/declined',

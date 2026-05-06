@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/platform/notification_permission_service.dart';
 import '../../core/platform/screen_time_permission_service.dart';
 
 class PermissionExplainerPage extends ConsumerStatefulWidget {
@@ -16,14 +17,31 @@ class _PermissionExplainerPageState
     extends ConsumerState<PermissionExplainerPage> {
   bool _requesting = false;
 
+  /// Continue requests Screen Time authorization. If granted, the iOS
+  /// notification permission sheet is shown immediately afterwards (the
+  /// system queues system sheets cleanly). Both branches converge on
+  /// `/onboarding/widget-tutorial`. If Screen Time is declined, the user
+  /// is routed to the declined fallback and notifications are not asked.
   Future<void> _continue() async {
     setState(() => _requesting = true);
-    final svc = ref.read(screenTimePermissionServiceProvider);
-    final granted = await svc.requestAuthorization();
+
+    final screenTime = ref.read(screenTimePermissionServiceProvider);
+    final granted = await screenTime.requestAuthorization();
+
     if (!mounted) return;
-    context.go(
-      granted ? '/onboarding/granted' : '/onboarding/declined',
-    );
+    if (!granted) {
+      context.go('/onboarding/declined');
+      return;
+    }
+
+    // Screen Time granted — immediately ask for notifications. The user
+    // may still tap "Don't Allow" on the system sheet; we proceed either
+    // way to the widget tutorial.
+    final notif = ref.read(notificationPermissionServiceProvider);
+    await notif.requestPermission();
+
+    if (!mounted) return;
+    context.go('/onboarding/widget-tutorial');
   }
 
   @override
@@ -54,13 +72,20 @@ class _PermissionExplainerPageState
               ),
               const SizedBox(height: 12),
               const Text(
-                'iOS will ask you to approve. We need this to read your '
-                'daily app usage. We don\'t see what you do — only how long.',
+                "iOS will ask you to approve. We need this to read your "
+                "daily app usage. We don't see what you do — only how long.",
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
               const SizedBox(height: 24),
               const _Bullets(),
+              const SizedBox(height: 12),
+              const Text(
+                "We'll also ask permission to send you alerts when you "
+                'cross a limit. You can decline either prompt.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
               const Spacer(),
               SizedBox(
                 width: double.infinity,
