@@ -3,14 +3,14 @@
 <plist version="1.0">
 <dict>
 	<!--
-		App Group is declared but not yet activated. Phase 12 turns this on
-		(both Runner and BrainrotWidget targets must list the same identifier
-		in Signing & Capabilities → App Groups). The DeviceActivityReportExtension
-		writes daily_report.json into this container; the widget reads it.
+		App Group identifier mirrors the bundle id (com.brainrot.brainrot) so
+		the identifier is unique to this developer account. Used by Phase 12
+		to bridge data from DeviceActivityReportExtension → widget via shared
+		container.
 	-->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.com.brainrot.app</string>
+		<string>group.com.brainrot.brainrot.shared</string>
 	</array>
 </dict>
 </plist>

@@ -1,12 +1,14 @@
 // Brainrot iOS Widget — Phase 15 (mock data).
 //
-// Three families share one Widget bundle:
+// Three families share one Widget definition; the Widget Bundle in
+// BrainrotWidgetBundle.swift owns the `@main` entry point and references
+// this widget.
 //   - .systemSmall (2×2)         home
 //   - .systemMedium (4×2)        home
 //   - .accessoryRectangular      lock screen
 //
-// Phase 12 swaps the placeholder/snapshot/timeline data sources to read the
-// JSON file written by the DeviceActivityReportExtension into the App Group
+// Phase 12 swaps placeholder/snapshot/timeline data sources to read the JSON
+// file written by the DeviceActivityReportExtension into the App Group
 // container `group.com.brainrot.app`. Until then the entry is hardcoded.
 //
 // References:
@@ -154,16 +156,14 @@ private struct LockRectangularView: View {
     }
 }
 
-// MARK: - Widget bundle
+// MARK: - Widget definition
 
-@main
 struct BrainrotWidget: Widget {
     let kind: String = "BrainrotWidget"
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: BrainrotProvider()) { entry in
             // .containerBackground is required on iOS 17+ for both home and lock.
-            // Reference: https://developer.apple.com/documentation/widgetkit/widget/containerbackground(for:alignment:content:)
             BrainrotWidgetEntryView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
