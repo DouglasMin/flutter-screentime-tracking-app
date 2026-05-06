@@ -47,18 +47,20 @@ class _IntroPageState extends State<IntroPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // top-right Skip button (only on slides 1 + 2)
+            // top-right Skip button (hidden on last slide so it doesn't
+            // leave an invisible tap target for screen readers).
             Align(
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: TextButton(
-                  onPressed: isLast
-                      ? null
-                      : () => context.go('/onboarding/permission'),
-                  child: Text(
-                    isLast ? '' : 'Skip',
-                    style: const TextStyle(fontSize: 14),
+                child: Visibility(
+                  visible: !isLast,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: TextButton(
+                    onPressed: () => context.go('/onboarding/permission'),
+                    child: const Text('Skip', style: TextStyle(fontSize: 14)),
                   ),
                 ),
               ),

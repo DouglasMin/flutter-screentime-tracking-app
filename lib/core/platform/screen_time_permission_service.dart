@@ -20,7 +20,7 @@ class StubScreenTimePermissionService implements ScreenTimePermissionService {
   Future<bool> hasPermission() async => false;
 
   @override
-  Future<bool> requestAuthorization() async => true; // TODO: Phase 8/11 - replace with real implementation
+  Future<bool> requestAuthorization() async => false;
 
   @override
   Future<void> openSystemSettings() async {}

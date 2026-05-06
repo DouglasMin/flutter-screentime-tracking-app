@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/platform/notification_service.dart';
+import '../../core/platform/notification_permission_service.dart';
 
-class PermissionGrantedPage extends StatefulWidget {
+class PermissionGrantedPage extends ConsumerStatefulWidget {
   const PermissionGrantedPage({super.key});
 
   @override
-  State<PermissionGrantedPage> createState() => _PermissionGrantedPageState();
+  ConsumerState<PermissionGrantedPage> createState() =>
+      _PermissionGrantedPageState();
 }
 
-class _PermissionGrantedPageState extends State<PermissionGrantedPage> {
+class _PermissionGrantedPageState
+    extends ConsumerState<PermissionGrantedPage> {
   bool _requesting = false;
-  final _notificationService = NotificationService();
 
   Future<void> _continue() async {
     setState(() => _requesting = true);
-    
-    // Request notification permission via MethodChannel
-    await _notificationService.requestPermission();
-    
+    final svc = ref.read(notificationPermissionServiceProvider);
+    await svc.requestPermission();
     if (!mounted) return;
     context.go('/onboarding/widget-tutorial');
   }
@@ -36,7 +36,7 @@ class _PermissionGrantedPageState extends State<PermissionGrantedPage> {
               const Text('🎉', style: TextStyle(fontSize: 72)),
               const SizedBox(height: 16),
               const Text(
-                'You\'re in!',
+                "You're in!",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 22,
@@ -64,7 +64,9 @@ class _PermissionGrantedPageState extends State<PermissionGrantedPage> {
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                     SizedBox(height: 6),
-                    Text('Enable notifications to get alerts when you hit your limits.'),
+                    Text(
+                      'Enable notifications to get alerts when you hit your limits.',
+                    ),
                   ],
                 ),
               ),

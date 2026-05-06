@@ -4,48 +4,57 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private var notificationChannel: FlutterMethodChannel?
+
+  // MARK: - FlutterAppDelegate
 
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    let result = super.application(application, didFinishLaunchingWithOptions: launchOptions)
-    
-    // Set notification delegate
     UNUserNotificationCenter.current().delegate = self
-    
-    return result
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
+
+  // MARK: - FlutterImplicitEngineDelegate
+  //
+  // Per the official Flutter UISceneDelegate migration guide, plugin and
+  // method-channel registration moves out of `didFinishLaunchingWithOptions`
+  // and into `didInitializeImplicitFlutterEngine`. The recommended messenger
+  // is `engineBridge.applicationRegistrar.messenger()`.
+  // Reference: https://docs.flutter.dev/release/breaking-changes/uiscenedelegate
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
-    
-    // Set up notification channel
-    guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NotificationPlugin") else { return }
-    let messenger = registrar.messenger()
-    notificationChannel = FlutterMethodChannel(
+
+    let messenger = engineBridge.applicationRegistrar.messenger()
+    let notificationChannel = FlutterMethodChannel(
       name: "com.brainrot/notifications",
       binaryMessenger: messenger
     )
-    
-    notificationChannel?.setMethodCallHandler { [weak self] call, result in
+    notificationChannel.setMethodCallHandler { call, result in
       switch call.method {
       case "requestPermission":
-        self?.requestNotificationPermission(result: result)
+        Self.requestNotificationPermission(result: result)
       default:
         result(FlutterMethodNotImplemented)
       }
     }
   }
-  
-  // MARK: - Permission Request
-  
-  private func requestNotificationPermission(result: @escaping FlutterResult) {
+
+  // MARK: - UNUserNotificationCenter
+  //
+  // Apple's official authorization API. The system surfaces its own permission
+  // sheet — no `Info.plist` usage description is required.
+  // Reference: https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications
+
+  private static func requestNotificationPermission(result: @escaping FlutterResult) {
     UNUserNotificationCenter.current().requestAuthorization(
       options: [.alert, .badge, .sound]
-    ) { granted, _ in
+    ) { granted, error in
       DispatchQueue.main.async {
+        if let error = error {
+          NSLog("[Brainrot] requestAuthorization failed: \(error.localizedDescription)")
+        }
         if granted {
           UIApplication.shared.registerForRemoteNotifications()
         }
