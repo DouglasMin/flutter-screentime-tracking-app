@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+		App Group is declared but not yet activated. Phase 12 turns this on
+		(both Runner and BrainrotWidget targets must list the same identifier
+		in Signing & Capabilities → App Groups). The DeviceActivityReportExtension
+		writes daily_report.json into this container; the widget reads it.
+	-->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.brainrot.app</string>
+	</array>
+</dict>
+</plist>
