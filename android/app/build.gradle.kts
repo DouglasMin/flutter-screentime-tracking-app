@@ -55,4 +55,9 @@ dependencies {
     // Reference: https://developer.android.com/develop/ui/compose/glance
     implementation("androidx.glance:glance-appwidget:1.1.1")
     implementation("androidx.glance:glance-material3:1.1.1")
+
+    // WorkManager — periodic background sync that keeps the widget JSON
+    // payload fresh while the app is closed.
+    // https://developer.android.com/reference/androidx/work/WorkManager
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

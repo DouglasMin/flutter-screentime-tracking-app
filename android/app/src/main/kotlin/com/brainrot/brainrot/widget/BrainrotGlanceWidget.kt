@@ -11,7 +11,6 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -22,7 +21,6 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
@@ -30,17 +28,21 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import org.json.JSONObject
+import java.io.File
 
 /**
  * Brainrot Glance widget.
  *
  * One composable, three layouts driven by [LocalSize]:
  *   - 2×2 home (≤ ~220dp wide): emoji + screen time + level
- *   - 4×2 home (≥ ~220dp wide): emoji left, screen time / delta / top app right
- *   - 4×3 lock (≥ ~250×200dp): header + progress bar + top apps
+ *   - 4×2 home (≥ ~220dp wide): emoji left, screen time / top app right
+ *   - 4×3 lock (≥ ~250×200dp): header + top apps
  *
- * Phase 14 ships hardcoded mock data. Phase 9 swaps in real data read from
- * the file written by the WorkManager-driven sync.
+ * Data comes from `<filesDir>/today_usage.json`, written by
+ * [com.brainrot.brainrot.usage.BrainrotSyncWorker]. If the file is missing or
+ * malformed (first launch before any sync, or an unhandled error in the
+ * worker), we fall back to a hardcoded mock so the widget never renders blank.
  *
  * Reference: https://developer.android.com/develop/ui/compose/glance
  */
@@ -55,8 +57,8 @@ class BrainrotGlanceWidget : GlanceAppWidget() {
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val data = loadWidgetData(context)
         provideContent {
-            val data = MockBrainrotData
             val size = LocalSize.current
             when {
                 size.width >= 250.dp && size.height >= 200.dp ->
@@ -74,27 +76,60 @@ private data class WidgetData(
     val emoji: String,
     val level: String,
     val screenTime: String,
-    val delta: String,
-    val topApp: String,
-    val topAppTime: String,
-    val limitProgressFraction: Float,
-    val limitLabel: String,
-    val secondaryApp: String,
-    val secondaryAppTime: String,
+    val topApp: String?,
+    val topAppTime: String?,
+    val secondaryApp: String?,
+    val secondaryAppTime: String?,
 )
 
 private val MockBrainrotData = WidgetData(
     emoji = "😩",
     level = "Rotting",
     screenTime = "5h 23m",
-    delta = "▲ 47m vs yesterday",
     topApp = "TikTok",
     topAppTime = "2h 14m",
-    limitProgressFraction = 1f,
-    limitLabel = "TikTok limit · 2h 14m / 1h 30m",
     secondaryApp = "Instagram",
     secondaryAppTime = "1h 03m",
 )
+
+private fun loadWidgetData(context: Context): WidgetData {
+    val file = File(context.filesDir, "today_usage.json")
+    if (!file.exists()) return MockBrainrotData
+    return runCatching {
+        val json = JSONObject(file.readText())
+        val totalMinutes = json.optInt("totalMinutes", 0)
+        val level = json.optString("level", "sharp")
+        val apps = json.optJSONArray("apps")
+
+        val first = apps?.takeIf { it.length() > 0 }?.optJSONObject(0)
+        val second = apps?.takeIf { it.length() > 1 }?.optJSONObject(1)
+
+        WidgetData(
+            emoji = emojiForLevel(level),
+            level = level.replaceFirstChar { it.uppercase() },
+            screenTime = formatHm(totalMinutes),
+            topApp = first?.optString("name"),
+            topAppTime = first?.optInt("minutes")?.let(::formatHm),
+            secondaryApp = second?.optString("name"),
+            secondaryAppTime = second?.optInt("minutes")?.let(::formatHm),
+        )
+    }.getOrDefault(MockBrainrotData)
+}
+
+private fun emojiForLevel(level: String): String = when (level) {
+    "sharp" -> "🤩"
+    "healthy" -> "😊"
+    "neutral" -> "😐"
+    "rotting" -> "😩"
+    "cooked" -> "🤯"
+    else -> "😐"
+}
+
+private fun formatHm(minutes: Int): String {
+    val h = minutes / 60
+    val m = minutes - h * 60
+    return if (h == 0) "${m}m" else "${h}h ${m}m"
+}
 
 // ─── Layouts ────────────────────────────────────────────────────────────────
 
@@ -167,19 +202,13 @@ private fun MediumContent(data: WidgetData) {
                         color = TextPrimary,
                     ),
                 )
-                Text(
-                    data.delta,
-                    style = TextStyle(
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextDanger,
-                    ),
-                )
-                Spacer(GlanceModifier.height(4.dp))
-                Text(
-                    "${data.topApp} ${data.topAppTime}",
-                    style = TextStyle(fontSize = 11.sp, color = TextSecondary),
-                )
+                if (data.topApp != null && data.topAppTime != null) {
+                    Spacer(GlanceModifier.height(4.dp))
+                    Text(
+                        "${data.topApp} ${data.topAppTime}",
+                        style = TextStyle(fontSize = 11.sp, color = TextSecondary),
+                    )
+                }
             }
         }
     }
@@ -209,32 +238,23 @@ private fun LargeContent(data: WidgetData) {
                             color = TextPrimary,
                         ),
                     )
-                    Text(
-                        data.delta,
-                        style = TextStyle(fontSize = 11.sp, color = TextSecondary),
-                    )
                 }
             }
-            Spacer(GlanceModifier.height(10.dp))
-            Text(data.limitLabel, style = TextStyle(fontSize = 10.sp, color = TextSecondary))
-            Spacer(GlanceModifier.height(4.dp))
-            LinearProgressIndicator(
-                progress = data.limitProgressFraction,
-                modifier = GlanceModifier.fillMaxWidth().height(6.dp),
-                color = ColorProvider(Color(AndroidColor.parseColor("#F5A623"))),
-                backgroundColor = ColorProvider(Color(AndroidColor.parseColor("#33808080"))),
-            )
-            Spacer(GlanceModifier.height(8.dp))
-            Row {
-                Text(
-                    "${data.topApp} ${data.topAppTime}",
-                    style = TextStyle(fontSize = 11.sp, color = TextPrimary),
-                )
-                Spacer(GlanceModifier.width(12.dp))
-                Text(
-                    "${data.secondaryApp} ${data.secondaryAppTime}",
-                    style = TextStyle(fontSize = 11.sp, color = TextSecondary),
-                )
+            if (data.topApp != null && data.topAppTime != null) {
+                Spacer(GlanceModifier.height(10.dp))
+                Row {
+                    Text(
+                        "${data.topApp} ${data.topAppTime}",
+                        style = TextStyle(fontSize = 11.sp, color = TextPrimary),
+                    )
+                    if (data.secondaryApp != null && data.secondaryAppTime != null) {
+                        Spacer(GlanceModifier.width(12.dp))
+                        Text(
+                            "${data.secondaryApp} ${data.secondaryAppTime}",
+                            style = TextStyle(fontSize = 11.sp, color = TextSecondary),
+                        )
+                    }
+                }
             }
         }
     }
@@ -256,4 +276,3 @@ private fun WidgetCard(content: @Composable () -> Unit) {
 private val TextPrimary = ColorProvider(Color(AndroidColor.parseColor("#111111")))
 private val TextSecondary = ColorProvider(Color(AndroidColor.parseColor("#666666")))
 private val TextAccent = ColorProvider(Color(AndroidColor.parseColor("#B8731A")))
-private val TextDanger = ColorProvider(Color(AndroidColor.parseColor("#C0392B")))
