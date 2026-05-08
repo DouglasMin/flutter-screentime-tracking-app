@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
                         UsageStatsBridge.openSettings(this)
                         result.success(null)
                     }
+                    "queryToday" -> result.success(UsageStatsBridge.queryToday(this))
                     else -> result.notImplemented()
                 }
             }
