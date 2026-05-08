@@ -51,6 +51,11 @@ class AndroidScreenTimePermissionService
         stackTrace: st,
       );
       return false;
+    } on MissingPluginException {
+      // Tests / iOS / non-Android contexts where the channel handler isn't
+      // registered. Treat as "not granted" so the UI can fall back to mock
+      // or empty state without surfacing an error.
+      return false;
     }
   }
 
@@ -74,6 +79,8 @@ class AndroidScreenTimePermissionService
         error: e,
         stackTrace: st,
       );
+    } on MissingPluginException {
+      // No native handler registered (tests / non-Android). No-op.
     }
   }
 }

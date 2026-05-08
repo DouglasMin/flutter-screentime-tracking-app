@@ -49,6 +49,10 @@ class AndroidUsageDataService implements UsageDataService {
         stackTrace: st,
       );
       return const [];
+    } on MissingPluginException {
+      // No native handler registered (tests / non-Android). Empty result is
+      // the safe fallback — caller will render mock or empty state.
+      return const [];
     }
   }
 

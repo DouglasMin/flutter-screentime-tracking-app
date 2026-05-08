@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:brainrot/app.dart';
 import 'package:brainrot/data/db/database.dart';
 import 'package:brainrot/data/repositories/settings_repository.dart';
+import 'package:brainrot/features/home/mock_today_provider.dart';
+import 'package:brainrot/features/home/today_provider.dart';
 import 'package:brainrot/shared/providers/providers.dart';
 
 void main() {
@@ -13,7 +15,12 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          liveTodayProvider.overrideWith(
+            (ref) async => ref.watch(todayMockProvider),
+          ),
+        ],
         child: const BrainrotApp(),
       ),
     );
@@ -35,7 +42,12 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [databaseProvider.overrideWithValue(db)],
+          overrides: [
+          databaseProvider.overrideWithValue(db),
+          liveTodayProvider.overrideWith(
+            (ref) async => ref.watch(todayMockProvider),
+          ),
+        ],
           child: const BrainrotApp(),
         ),
       );
