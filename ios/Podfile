@@ -40,4 +40,23 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
   end
+
+  # Persistent fix for the Flutter + Widget Extension build cycle.
+  # Without this, every `pod install` resets Runner's script phases and Xcode
+  # rebuilds with: "error: Cycle inside Runner; building could produce
+  # unreliable results." between Embed Pods Frameworks → Thin Binary →
+  # ProcessInfoPlistFile → Embed Foundation Extensions (.appex copy).
+  # Disabling dependency analysis on every Runner shell-script phase tells
+  # Xcode to always run them rather than slot them into the dependency graph,
+  # which is what breaks the cycle. The scripts still run on every build.
+  runner_project_path = File.expand_path('Runner.xcodeproj', __dir__)
+  runner_project = Xcodeproj::Project.open(runner_project_path)
+  runner_target = runner_project.targets.find { |t| t.name == 'Runner' }
+  if runner_target
+    runner_target.build_phases.each do |phase|
+      next unless phase.is_a?(Xcodeproj::Project::Object::PBXShellScriptBuildPhase)
+      phase.always_out_of_date = '1'
+    end
+    runner_project.save
+  end
 end
