@@ -13,9 +13,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// `MethodChannel` defined in `ios/Runner/AppDelegate.swift`. Reference:
 /// https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications
 ///
-/// Android: Phase 8 lands the real `POST_NOTIFICATIONS` runtime permission
-/// flow via `MethodChannel`. Until then the Android impl returns `false`
-/// (no permission). Reference:
+/// Android: backed by `ActivityCompat.requestPermissions(POST_NOTIFICATIONS)`
+/// through a `MethodChannel` defined in `MainActivity.kt`. On Android 12 and
+/// below, no runtime permission exists — the channel returns true immediately.
+/// Reference:
 /// https://developer.android.com/develop/ui/views/notifications/notification-permission
 abstract class NotificationPermissionService {
   Future<bool> requestPermission();
@@ -48,6 +49,8 @@ class IosNotificationPermissionService
         stackTrace: st,
       );
       return false;
+    } on MissingPluginException {
+      return false;
     }
   }
 }
@@ -56,10 +59,25 @@ class AndroidNotificationPermissionService
     implements NotificationPermissionService {
   const AndroidNotificationPermissionService();
 
-  // TODO(phase-8): wire to POST_NOTIFICATIONS runtime permission via
-  // MethodChannel('com.brainrot/notifications') when the Android side lands.
+  static const _channel = MethodChannel('com.brainrot/notifications');
+
   @override
-  Future<bool> requestPermission() async => false;
+  Future<bool> requestPermission() async {
+    try {
+      final granted = await _channel.invokeMethod<bool>('requestPermission');
+      return granted ?? false;
+    } on PlatformException catch (e, st) {
+      developer.log(
+        'Android notification permission request failed',
+        name: 'NotificationPermissionService',
+        error: e,
+        stackTrace: st,
+      );
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 }
 
 final notificationPermissionServiceProvider =
